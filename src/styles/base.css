@@ -17,7 +17,10 @@ h3 { font-weight: 600; font-size: var(--t-h3); line-height: 1.2; }
 img { display: block; max-width: 100%; height: auto; }
 
 a { color: inherit; text-decoration-color: var(--secundario); text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
-a:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  a { transition: text-decoration-color 150ms ease; }
+  a:hover { text-decoration-color: currentColor; }
+}
 :focus-visible { outline: 2px solid var(--texto); outline-offset: 4px; border-radius: 2px; }
 
 .envoltura { max-width: calc(var(--ancho) + 2 * var(--lateral)); margin-inline: auto; padding-inline: var(--lateral); }
@@ -39,9 +42,13 @@ a:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
 .prosa :is(ul, ol) { padding-left: 1.2em; }
 .prosa li + li { margin-top: 0.4em; }
 .prosa table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums lining-nums; line-height: 1.4; }
-.prosa th { text-align: left; font-weight: 400; color: var(--secundario); vertical-align: bottom; }
+.prosa th { text-align: start; font-weight: 400; color: var(--secundario); vertical-align: bottom; }
 .prosa th, .prosa td { overflow-wrap: anywhere; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--linea); }
 .prosa :is(th, td):last-child { padding-right: 0; }
+
+/* Fundido breve entre páginas; el navegador que no lo conoce cambia de página sin más */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 150ms; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
