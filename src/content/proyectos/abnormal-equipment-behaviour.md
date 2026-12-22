@@ -1,6 +1,6 @@
 ---
 title: Detecting abnormal equipment behaviour
-description: A detector that accounts for load caught 4 of 4 events on the test set, with 0 false alerts per 1,000 rows. Adding CUSUM cut the delay on slow degradation from 6 h 10 min to 3 h 10 min.
+description: A detector that accounts for load caught 4 of 4 events on the test set, with 0 false alerts per 1,000 rows. Adding CUSUM, a method that adds up small deviations, cut the delay on slow degradation from 6 h 10 min to 3 h 10 min.
 pregunta: Is the machine vibrating because it is working hard, or because something is wrong?
 tipo: case
 destacado: true

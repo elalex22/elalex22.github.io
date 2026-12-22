@@ -1,6 +1,6 @@
 ---
 title: Mortgage portfolio stress test
-description: "Phase 1 is done: a quality-checked table built from Freddie Mac loan-level data, with a 12-month default target and explicit, tested rules. A PD model is in progress; the macro satellite model and Monte Carlo simulation come next, so there are no loss figures yet."
+description: "Phase 1 is done: a quality-checked table built from Freddie Mac loan-level data, with a 12-month default target and explicit, tested rules. A probability-of-default (PD) model is in progress; the macro satellite model and Monte Carlo simulation come next, so there are no loss figures yet."
 pregunta: How much would a mortgage portfolio lose if the economy got worse?
 tipo: case
 destacado: true
@@ -9,7 +9,7 @@ estado: en-curso
 date: 2026-12-20
 categories: [Credit risk, Finance, Simulation]
 repo: https://github.com/elalex22/mortgage-stress-test
-resultado: Data and default target finished. A PD model is in progress.
+resultado: Data and default target finished. A probability-of-default (PD) model is in progress.
 figura: impago
 notas:
   - Loan-level data is never redistributed

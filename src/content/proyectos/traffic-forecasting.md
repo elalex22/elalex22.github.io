@@ -44,7 +44,7 @@ The split follows time. Training runs from March 2023 to May 2024, validation fr
 | Persistence | 37.55 veh/h |
 | Graph attention network | 28.35 veh/h |
 
-That is an improvement of **24.5%**. When I rebuilt the pipeline for the public repository, every graph model also had a lower error than both MLPs, which suggests that the street network adds information.
+That is an improvement of **24.5%**, the figure in my thesis; the rebuilt pipeline in the repository gets 25.0%. When I rebuilt the pipeline for the public repository, every graph model also had a lower error than both MLPs, which suggests that the street network adds information.
 
 ## What could have fooled me
 
