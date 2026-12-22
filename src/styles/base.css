@@ -32,7 +32,7 @@ a { color: inherit; text-decoration-color: var(--secundario); text-decoration-th
 
 /* Dos columnas: lectura a la izquierda, notas al margen a la derecha */
 .con-margen { display: grid; grid-template-columns: minmax(0, 1fr) var(--margen-nota); gap: 0 72px; }
-@media (max-width: 800px) { .con-margen { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 899px) { .con-margen { grid-template-columns: minmax(0, 1fr); } }
 
 /* Texto que viene de los archivos Markdown */
 .prosa { max-width: 40em; }

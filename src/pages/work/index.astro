@@ -1,10 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Cifra from '../../components/Cifra.astro';
+import Miniatura from '../../components/figuras/Miniatura.astro';
 import MasTrabajo from '../../components/MasTrabajo.astro';
-import { fechaDe, listar, urlDe } from '../../lib/proyectos';
+import { perfil } from '../../lib/perfil';
+import { contextoDe, fechaDe, listar, urlDe } from '../../lib/proyectos';
 const casos = await listar('case');
 ---
-<Base titulo="Work" descripcion="Case studies and other data science projects by Alejandro Navarro.">
+<Base titulo="Work" descripcion={`Case studies and other data science projects by ${perfil.nombre}.`}>
   <h1>Work</h1>
   <p class="entrada">Each case starts with a question and ends with what went wrong and what comes next. Every result is shown against a baseline when there is one. Most repositories are documented in Spanish.</p>
   <section aria-labelledby="casos">
@@ -12,14 +15,16 @@ const casos = await listar('case');
     <ul role="list">
       {casos.map((p) => (
         <li>
-          <div>
+          <div class="texto">
             <h3><a href={urlDe(p)}>{p.data.title}</a></h3>
+            {contextoDe(p) && <p class="contexto suave">{contextoDe(p)}</p>}
             <p class="pregunta">{p.data.pregunta}</p>
           </div>
           <div class="resultado">
-            <p>{p.data.resultado ?? p.data.description}</p>
-            <p class="suave">{[fechaDe(p), p.data.estado === 'en-curso' && 'in progress'].filter(Boolean).join(', ')}</p>
+            {p.data.cifra ? <Cifra cifra={p.data.cifra} texto={p.data.cifraTexto} /> : <p>{p.data.description}</p>}
+            {fechaDe(p) && <p class="fecha suave">{fechaDe(p)}</p>}
           </div>
+          {p.data.figura && <div class="fig"><Miniatura nombre={p.data.figura} listado /></div>}
         </li>
       ))}
     </ul>
@@ -32,9 +37,20 @@ const casos = await listar('case');
   .entrada { margin-top: 1.25rem; max-width: 34em; }
   section { padding-top: var(--e-4); }
   ul { margin-top: 0.75rem; }
-  li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0.75rem 56px; padding-block: 1.4rem 1.6rem; border-top: 1px solid var(--linea); }
+  /* La misma composición en todos: aquí se viene a comparar */
+  li { --t-cifra: 2.25rem; display: grid; gap: 1.25rem 36px; padding-block: 1.75rem 2rem; border-top: 1px solid var(--linea); }
   h3 { font-size: 1.4375rem; }
-  .pregunta { margin-top: 0.4rem; font-size: 1.1875rem; }
-  .resultado p + p { margin-top: 0.3rem; font-size: var(--t-nota); }
-  @media (max-width: 800px) { li { grid-template-columns: minmax(0, 1fr); } }
+  .contexto { margin-top: 0.3rem; font-size: var(--t-nota); }
+  .pregunta { margin-top: 0.7rem; font-size: 1.1875rem; }
+  .fecha { margin-top: 0.4rem; font-size: var(--t-nota); }
+  @media (min-width: 600px) {
+    li { grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .texto, .resultado { grid-column: 2; }
+    .fig { grid-column: 1; grid-row: 1 / 3; }
+  }
+  @media (min-width: 900px) {
+    li { grid-template-columns: 280px minmax(0, 1fr) 260px; grid-template-rows: auto; gap: 48px; }
+    .resultado { grid-column: 3; }
+    .fig { grid-row: 1; }
+  }
 </style>

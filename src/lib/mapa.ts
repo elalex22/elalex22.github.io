@@ -12,15 +12,16 @@ export const TOPE = { dif: 300, error: 500 }; // veh/h a partir de los que el co
 
 export const textoHora = (h: number) => `${String(h).padStart(2, '0')}:15`;
 
+// Segunda frase del pie de la figura: explica los colores de la vista elegida
 export const titulos: Record<Vista, string> = {
-  dif: 'Which forecast was closer, sensor by sensor',
-  gat: 'Error of the graph attention network (GAT)',
-  pers: 'Error of the persistence baseline',
+  dif: 'Green: my graph attention network (GAT) was closer. Copper: persistence, the simplest forecast, was closer.',
+  gat: 'Error of my graph attention network (GAT), sensor by sensor: the brighter the line, the bigger the miss.',
+  pers: 'Error of persistence, the simplest forecast, sensor by sensor: the brighter the line, the bigger the miss.',
 };
 export const leyendas: Record<Vista, [string, string]> = {
-  dif: ['Persistence closer by 300', 'GAT closer by 300 veh/h'],
-  gat: ['No error', 'Off by 500 veh/h or more'],
-  pers: ['No error', 'Off by 500 veh/h or more'],
+  dif: ['Persistence closer', 'GAT closer'],
+  gat: ['No error', 'Off by 500 vehicles/h or more'],
+  pers: ['No error', 'Off by 500 vehicles/h or more'],
 };
 
 /** Error absoluto de un pronóstico, o null si ese sensor no tiene lectura real */
@@ -44,5 +45,5 @@ export function resumen(t: Trafico, h: number) {
     if (v > 10) gat++;
     else if (v < -10) pers++;
   }
-  return `Of ${n.toLocaleString('en-GB')} sensors with a reading at ${textoHora(h)}, GAT was closer at ${gat} and persistence at ${pers}. At the other ${n - gat - pers} they were within 10 veh/h of each other.`;
+  return `Of ${n.toLocaleString('en-GB')} sensors with a reading at ${textoHora(h)}, GAT was closer at ${gat} and persistence at ${pers}. At the other ${n - gat - pers} they were within 10 vehicles per hour of each other.`;
 }

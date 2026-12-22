@@ -1,0 +1,97 @@
+---
+// Versión pequeña de cada figura, hecha al compilar y sin JavaScript.
+// En la portada el TFG sale como barras, porque el mapa ya está arriba; en el listado, como mapa.
+import trafico from '../../data/trafico-2025-09-20.json';
+import { enX, errorTfg, trazosEquipo, trazosImpago } from '../../lib/graficas';
+import { HORA_INICIAL, ventaja, type Trafico } from '../../lib/mapa';
+interface Props { nombre: 'trafico' | 'equipo' | 'impago'; listado?: boolean }
+const { nombre, listado = false } = Astro.props;
+
+const barras = [
+  { texto: 'Persistence', valor: errorTfg.persistencia, color: 'var(--dato-peor-1)' },
+  { texto: 'Graph attention network', valor: errorTfg.gat, color: 'var(--dato-mejor-1)' },
+];
+
+// El mapa se agrupa en seis trazos, uno por color: pesa poco y a este tamaño basta el inicio y el fin de cada calle
+const tramos: Record<string, string> = { '--linea': '', '--dato-neutro': '', '--dato-peor-1': '', '--dato-mejor-1': '', '--dato-peor-2': '', '--dato-mejor-2': '' };
+if (nombre === 'trafico' && listado) {
+  const t = trafico as Trafico;
+  t.sensores.forEach((p, i) => {
+    const v = ventaja(t, HORA_INICIAL, i);
+    const color = v === null ? '--linea' : Math.abs(v) <= 10 ? '--dato-neutro' : `--dato-${v > 0 ? 'mejor' : 'peor'}-${Math.abs(v) > 150 ? 2 : 1}`;
+    const [x1, y1, x2, y2] = [p[0], p[1], p[p.length - 2], p[p.length - 1]].map((n) => Math.round(n / 10));
+    tramos[color] += `M${x1} ${y1}L${x2} ${y2}`;
+  });
+}
+---
+<div class:list={['mini', { listado }]}>
+  {nombre === 'trafico' && !listado && (
+    <Fragment>
+      <p class="eje">Mean absolute error, vehicles per hour</p>
+      <div class="barras">
+        {barras.map((b) => (
+          <div>
+            <p><span>{b.texto}</span><b>{b.valor}</b></p>
+            <i style={`width:${(b.valor / errorTfg.persistencia) * 100}%;background:${b.color}`}></i>
+          </div>
+        ))}
+      </div>
+    </Fragment>
+  )}
+  {nombre === 'trafico' && listado && (
+    <Fragment>
+      <p class="eje">Green, my model was closer; copper, persistence</p>
+      <svg class="mapa" viewBox="-4 -4 787 680" role="img" aria-label="Map of Valencia’s traffic sensors, coloured by which forecast was closer.">
+        {Object.entries(tramos).map(([c, d]) => <path d={d} stroke={`var(${c})`} />)}
+      </svg>
+    </Fragment>
+  )}
+  {nombre === 'equipo' && (
+    <Fragment>
+      <p class="eje">Vibration against load</p>
+      <div class="plot" role="img" aria-label="Scatter plot: a group of readings with low load vibrates far more than normal readings at that load.">
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 1000H1000" stroke="var(--linea)" />
+          <path d={trazosEquipo.normal} stroke="#8f877d" stroke-width="3" opacity="0.6" />
+          <path d={trazosEquipo.otros} stroke="var(--dato-peor-1)" stroke-width="4" />
+          <path d={trazosEquipo.evento} stroke="var(--dato-peor-2)" stroke-width="6" />
+        </svg>
+        <span style="left:12%;bottom:66%">Low load,<br />high vibration</span>
+        <span class="suave" style="left:46%;bottom:6%">Normal readings</span>
+      </div>
+    </Fragment>
+  )}
+  {nombre === 'impago' && (
+    <Fragment>
+      <p class="eje">Loans defaulting within 12 months, %</p>
+      <div class="plot" role="img" aria-label="Line chart of the default rate. It peaks in 2009. In 2020 it is even higher if agreed payment pauses count as default, and close to zero if they do not.">
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 1000H1000" stroke="var(--linea)" />
+          <path d={trazosImpago.estricta} stroke="var(--dato-peor-1)" stroke-width="2.5" />
+          <path d={trazosImpago.principal} stroke="var(--texto)" stroke-width="2" />
+        </svg>
+        <span style={`left:${enX('2010-01')}%;bottom:64%`}>2009</span>
+        <span class="der" style={`right:${100 - enX('2019-08')}%;bottom:80%`}>2020, pauses<br />counted</span>
+        <span class="der ancha" style={`right:${100 - enX('2018-12')}%;bottom:18%`}>2020, pauses<br />left out</span>
+      </div>
+    </Fragment>
+  )}
+</div>
+
+<style>
+  .eje { margin-bottom: 0.7rem; font-size: 0.9375rem; color: var(--secundario); }
+  .plot { position: relative; height: 230px; }
+  .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+  .plot span { position: absolute; font-size: min(0.9375rem, 24px); line-height: 1.25; white-space: nowrap; }
+  .der { text-align: right; }
+  .barras { display: grid; gap: 1.4rem; padding-block: 0.6rem; }
+  .barras p { display: flex; justify-content: space-between; margin-bottom: 0.4rem; }
+  .barras b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .barras i { display: block; height: 26px; }
+  .mapa { display: block; width: 100%; max-width: 22rem; stroke-width: 1.8; }
+  .listado .plot { height: 170px; }
+  .listado .ancha { display: none; }
+  @media (max-width: 899px) { .ancha { display: none; } } /* en estrecho taparía la línea */
+  @media (min-width: 900px) { .mini:not(.listado) .plot { height: 280px; } }
+</style>

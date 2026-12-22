@@ -1,23 +1,44 @@
 ---
-// Casos destacados de la portada
-import Notas from './Notas.astro';
-import { urlDe, type Proyecto } from '../lib/proyectos';
+// Casos destacados de la portada: texto y cifra a un lado, miniatura al otro.
+// Desde 900 px alternan de lado; en estrecho, siempre el mismo orden.
+import Cifra from './Cifra.astro';
+import Miniatura from './figuras/Miniatura.astro';
+import { contextoDe, urlDe, type Proyecto } from '../lib/proyectos';
 interface Props { casos: Proyecto[] }
 const { casos } = Astro.props;
 ---
-{casos.map((p) => (
-  <article class="con-margen">
-    <div>
-      <h3><a href={urlDe(p)}>{p.data.title}</a></h3>
-      <p class="pregunta">{p.data.pregunta}</p>
-      <p class="texto">{p.data.description}</p>
-    </div>
-    <Notas proyecto={p} />
-  </article>
-))}
+{casos.map((p) => {
+  const { title, pregunta, description, cifra, cifraTexto, figura, enlaces, repo } = p.data;
+  return (
+    <article class:list={{ 'con-figura': figura }}>
+      <div>
+        <h3><a href={urlDe(p)}>{title}</a></h3>
+        {contextoDe(p) && <p class="contexto suave">{contextoDe(p)}</p>}
+        {cifra ? <div class="clave"><Cifra cifra={cifra} texto={cifraTexto} /></div> : <p class="clave">{description}</p>}
+        <p class="pregunta">{pregunta}</p>
+        <p class="enlaces">
+          {enlaces.map((e) => <a href={e.url}>{e.texto}</a>)}
+          <a href={repo}>Code<span class="oculto"> for {title}</span></a>
+        </p>
+      </div>
+      {figura && <div class="fig"><Miniatura nombre={figura} /></div>}
+    </article>
+  );
+})}
 
 <style>
-  article { padding-top: var(--e-4); row-gap: 1.1rem; }
-  .pregunta { margin: 0.5rem 0 0.9rem; }
-  .texto { max-width: 38em; }
+  article { display: grid; gap: 1.5rem; padding-block: 2.25rem; border-top: 1px solid var(--linea); }
+  article:last-child { padding-bottom: 0; }
+  .contexto { margin-top: 0.35rem; font-size: var(--t-nota); }
+  .clave { margin-top: 1.1rem; max-width: 38em; }
+  .pregunta { margin-top: 1rem; font-size: 1.1875rem; }
+  .enlaces { margin-top: 0.4rem; font-size: var(--t-nota); }
+  @media (min-width: 600px) {
+    .con-figura { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; align-items: center; }
+  }
+  @media (min-width: 900px) {
+    article { gap: 64px; padding-block: 3rem; }
+    article:nth-of-type(even) .fig { order: -1; }
+  }
+  @media (min-width: 1280px) { article { gap: 96px; } }
 </style>

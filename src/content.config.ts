@@ -20,14 +20,21 @@ const proyectos = defineCollection({
         image: image().optional(),
         imageAlt: z.string().optional(),
         pregunta: z.string().optional(),
-        resultado: z.string().optional(), // una frase para el listado /work/; si falta, sale la descripción
-        figura: z.enum(['trafico', 'equipo', 'impago']).optional(), // ver components/figuras/Figura.astro
+        dominio: z.string().optional(), // sector: Mobility, Industry, Finance...
+        contexto: z.string().optional(), // de dónde sale o cómo va, p. ej. "phase 1 of 5 done"
+        cifra: z.string().optional(), // la cifra grande; si falta, sale la descripción
+        cifraTexto: z.string().optional(), // qué significa la cifra, seguido de ella: "lower error than..."
+        figura: z.enum(['trafico', 'equipo', 'impago']).optional(), // ver components/figuras/Figura.astro y Miniatura.astro
         notas: z.array(z.string()).default([]),
         enlaces: z.array(z.strictObject({ texto: z.string(), url: z.url() })).default([]),
       })
       .refine((p) => p.tipo !== 'case' || p.pregunta, {
         path: ['pregunta'],
         message: 'Un proyecto de tipo "case" necesita el campo "pregunta".',
+      })
+      .refine((p) => !p.cifra || p.cifraTexto, {
+        path: ['cifraTexto'],
+        message: 'Si hay "cifra", explica qué significa en "cifraTexto".',
       })
       .refine((p) => p.tipo !== 'brief' || !p.destacado, {
         path: ['destacado'],

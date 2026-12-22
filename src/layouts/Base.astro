@@ -35,7 +35,7 @@ const menu = [
     <meta property="og:image" content={new URL('/og.png', Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="I care about why a model works, not just its score. Map of Valencia’s traffic sensors, coloured by which forecast was closer." />
+    <meta property="og:image:alt" content="Alejandro Navarro del Castillo, data scientist. Map of Valencia’s traffic sensors, coloured by which forecast was closer." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#242220" />
     {[serif, sans].map((f) => <link rel="preload" as="font" type="font/woff2" href={f} crossorigin />)}
@@ -44,7 +44,7 @@ const menu = [
   <body>
     <a class="saltar oculto" href="#contenido">Skip to content</a>
     <header class="cabecera envoltura">
-      <a class="nombre" href="/">{perfil.nombre}</a>
+      {ruta !== '/' && <a class="nombre" href="/">{perfil.nombre}</a>}
       <nav aria-label="Main">
         <ul role="list">
           {menu.map(({ texto, url }) => (
@@ -56,6 +56,7 @@ const menu = [
     <main id="contenido" class="envoltura"><slot /></main>
     <footer id="contact" class="pie envoltura">
       <h2>Contact</h2>
+      <p>{perfil.nombre}</p>
       <p class="enlaces">
         <a href={`mailto:${perfil.email}`}>{perfil.email}</a>
         <a href={perfil.linkedin}>LinkedIn</a>
@@ -67,13 +68,13 @@ const menu = [
 
 <style>
   .cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1.5rem; padding-block: 14px 8px; }
-  .nombre { font-family: var(--serif); font-weight: 600; font-size: 1.375rem; white-space: nowrap; text-decoration: none; padding: 0.4rem 0; }
+  .nombre { font-family: var(--serif); font-weight: 600; font-size: 1.375rem; line-height: 1.3; text-decoration: none; padding: 0.4rem 0; }
   nav ul { display: flex; gap: 1.75rem; }
   nav a { display: inline-block; padding: 0.6rem 0; text-decoration: none; }
   nav a:hover, nav a[aria-current] { text-decoration: underline; }
   .pie { padding-block: var(--e-5) 4.5rem; }
   .pie h2 { font-size: var(--t-h3); margin-bottom: var(--e-1); }
   .saltar:focus { position: fixed; z-index: 9; top: 8px; left: 8px; width: auto; height: auto; clip-path: none; padding: 10px 16px; background: var(--texto); color: var(--fondo); }
-  /* En móvil siempre dos filas: así no cambia de altura cuando llega la letra definitiva */
-  @media (max-width: 480px) { .cabecera { flex-direction: column; } nav ul { gap: 1.1rem; } .nombre { font-size: 1.25rem; } }
+  /* Por debajo de 600 siempre dos filas: así no cambia de altura cuando llega la letra definitiva */
+  @media (max-width: 599px) { .cabecera { flex-direction: column; } nav ul { gap: 1.1rem; } .nombre { font-size: 1.25rem; } }
 </style>

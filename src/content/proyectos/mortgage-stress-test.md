@@ -9,7 +9,10 @@ estado: en-curso
 date: 2026-12-20
 categories: [Credit risk, Finance, Simulation]
 repo: https://github.com/elalex22/mortgage-stress-test
-resultado: Data and default target finished. A probability-of-default (PD) model is in progress.
+dominio: Finance
+contexto: phase 1 of 5 done
+cifra: 4.09% or 0.38%
+cifraTexto: default rate in March 2020, depending on whether agreed payment pauses count as default.
 figura: impago
 notas:
   - Loan-level data is never redistributed

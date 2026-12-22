@@ -29,7 +29,7 @@ const { Content } = await render(proyecto);
     <div class="con-margen">
       <div class="notas-caja"><Notas proyecto={proyecto} completas /></div>
       <div class="cuerpo">
-        {image && <Image src={image} alt={imageAlt ?? ''} widths={[400, 800, 1200]} sizes="(max-width: 800px) 100vw, 800px" />}
+        {image && <Image src={image} alt={imageAlt ?? ''} widths={[400, 800, 1200]} sizes="(max-width: 899px) 100vw, 800px" />}
         {figura && <div class="figura"><Figura nombre={figura} /></div>}
         <div class="prosa"><Content /></div>
       </div>
@@ -50,5 +50,5 @@ const { Content } = await render(proyecto);
   .siguiente { display: grid; justify-items: start; padding-top: var(--e-5); }
   .siguiente a { font-family: var(--serif); font-weight: 600; font-size: var(--t-h3); line-height: 1.25; padding: 0.4rem 0; }
   /* En móvil, primero el contexto y luego el texto */
-  @media (max-width: 800px) { .cuerpo, .notas-caja { grid-column: 1; grid-row: auto; } .notas-caja { position: static; } }
+  @media (max-width: 899px) { .cuerpo, .notas-caja { grid-column: 1; grid-row: auto; } .notas-caja { position: static; } }
 </style>

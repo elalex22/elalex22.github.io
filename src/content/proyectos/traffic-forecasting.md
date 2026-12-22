@@ -14,7 +14,10 @@ enlaces:
     url: https://trafico-valencia.streamlit.app
   - texto: Read the thesis (in Spanish)
     url: https://riunet.upv.es/handle/10251/242731
-resultado: 24.5% less error than persistence, the simplest baseline.
+dominio: Mobility
+contexto: Bachelor’s thesis, graded 10/10
+cifra: 24.5%
+cifraTexto: lower error than persistence, which assumes the next reading equals the last one.
 figura: trafico
 notas:
   - Bachelor’s thesis at UPV, graded 10/10

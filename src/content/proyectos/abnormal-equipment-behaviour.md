@@ -9,7 +9,10 @@ estado: terminado
 date: 2026-12-14
 categories: [Anomaly detection, Time series]
 repo: https://github.com/elalex22/abnormal-equipment-behaviour
-resultado: 4 of 4 events caught. The baseline, a rolling z-score, caught 1.
+dominio: Industry
+contexto: Take-home case study
+cifra: 4 of 4
+cifraTexto: events caught on the test set, with 0 false alerts. The baseline caught 1.
 figura: equipo
 notas:
   - Take-home case study
