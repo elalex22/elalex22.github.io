@@ -1,0 +1,57 @@
+---
+title: Traffic forecasting with graph neural networks
+description: I trained graph neural networks (GCN and GAT) to forecast traffic flow at 1,035 sensors in Valencia. The best graph attention network beats the persistence baseline by 24.5%, the figure reported in my thesis.
+pregunta: Can a model that knows the street network beat assuming that nothing changes in the next 15 minutes?
+tipo: case
+destacado: true
+orden: 1
+estado: terminado
+date: 2026-09-23
+categories: [Deep learning, Graph neural networks, Mobility]
+repo: https://github.com/elalex22/trafico-valencia-tfg
+enlaces:
+  - texto: See the live demo
+    url: https://trafico-valencia.streamlit.app
+  - texto: Read the thesis (in Spanish)
+    url: https://riunet.upv.es/handle/10251/242731
+notas:
+  - Bachelor’s thesis at UPV, graded 10/10
+  - Ships with Docker, tests and CI
+---
+
+## The problem
+
+How many vehicles per hour will pass each sensor 15 minutes from now? The sensors are not independent: what happens on one street tells you something about what is about to happen on the next. So I treated the city as a graph, with 1,035 sensors as nodes and the street network as edges.
+
+## What I noticed in the data
+
+- **Eight corrupted months.** From October 2024 to May 2025 the official source returned almost nothing but zeros. I left those months out of every split.
+- **A frozen start of June.** From 1 to 12 June 2025 every sensor repeats the same value. That is about 10% of the test period, and the metrics include it.
+- **Hourly values inside a 15-minute series.** A new reading arrives at quarter past each hour. At the other three quarters, the right answer is simply the previous value.
+
+## What I compared
+
+The baseline is persistence: assume the next reading equals the current one. It is simple and hard to beat over 15 minutes. Against it I trained nine networks: two MLPs that ignore the graph, and several GCN and GAT variants that use it.
+
+The split follows time. Training runs from March 2023 to May 2024, validation from June to September 2024, and testing from 1 June to 23 September 2025.
+
+## Results against the baseline
+
+| Test set, as reported in the thesis | Mean absolute error |
+| --- | --- |
+| Persistence | 37.55 veh/h |
+| Graph attention network | 28.35 veh/h |
+
+That is an improvement of **24.5%**. When I rebuilt the pipeline for the public repository, every graph model also had a lower error than both MLPs, which suggests that the street network adds information.
+
+## What could have fooled me
+
+Three out of four test instants are trivial, because the reading has not changed. An average over all of them could hide a model that only does well when there is nothing to predict. I scored the quarter-past readings on their own, and the improvement held.
+
+The seven-day lag was also contaminated in the first week of the test period, because it looked back into the corrupted months.
+
+## What I learned and next steps
+
+The training script does not fix a random seed, and each run varies by 1% to 3%. Small gaps between similar architectures therefore mean little.
+
+[[PENDIENTE: qué aprendiste y siguientes pasos del TFG, con tus palabras]]
