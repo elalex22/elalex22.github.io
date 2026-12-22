@@ -9,4 +9,7 @@ export async function listar(tipo: 'case' | 'brief') {
   return (await getCollection('proyectos', (p) => p.data.tipo === tipo)).sort(porOrden);
 }
 
+export const fechaDe = (p: Proyecto) =>
+  p.data.date?.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
 export const urlDe = (p: Proyecto) => `/work/${p.id}/`;

@@ -1,10 +1,10 @@
 ---
 // Notas al margen: contexto, estado y enlaces de un proyecto
-import type { Proyecto } from '../lib/proyectos';
+import { fechaDe, type Proyecto } from '../lib/proyectos';
 interface Props { proyecto: Proyecto; completas?: boolean }
 const { proyecto, completas = false } = Astro.props;
-const { title, estado, notas, date, categories, enlaces, repo } = proyecto.data;
-const fecha = date?.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const { title, estado, notas, categories, enlaces, repo } = proyecto.data;
+const fecha = fechaDe(proyecto);
 ---
 <div class="notas">
   <ul role="list">

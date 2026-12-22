@@ -1,8 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Casos from '../../components/Casos.astro';
 import MasTrabajo from '../../components/MasTrabajo.astro';
-import { listar } from '../../lib/proyectos';
+import { fechaDe, listar, urlDe } from '../../lib/proyectos';
 const casos = await listar('case');
 ---
 <Base titulo="Work" descripcion="Case studies and other data science projects by Alejandro Navarro.">
@@ -10,7 +9,20 @@ const casos = await listar('case');
   <p class="entrada">Each case starts with a question and ends with what went wrong and what comes next. Every result is shown against a baseline when there is one.</p>
   <section aria-labelledby="casos">
     <h2 id="casos">Case studies</h2>
-    <Casos casos={casos} />
+    <ul role="list">
+      {casos.map((p) => (
+        <li>
+          <div>
+            <h3><a href={urlDe(p)}>{p.data.title}</a></h3>
+            <p class="pregunta">{p.data.pregunta}</p>
+          </div>
+          <div class="resultado">
+            <p>{p.data.resultado ?? p.data.description}</p>
+            <p class="suave">{[fechaDe(p), p.data.estado === 'en-curso' && 'in progress'].filter(Boolean).join(', ')}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
   </section>
   <MasTrabajo />
 </Base>
@@ -19,4 +31,10 @@ const casos = await listar('case');
   h1 { padding-top: 28px; }
   .entrada { margin-top: 1.25rem; max-width: 34em; }
   section { padding-top: var(--e-4); }
+  ul { margin-top: 0.75rem; }
+  li { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0.75rem 56px; padding-block: 1.4rem 1.6rem; border-top: 1px solid var(--linea); }
+  h3 { font-size: 1.4375rem; }
+  .pregunta { margin-top: 0.4rem; font-size: 1.1875rem; }
+  .resultado p + p { margin-top: 0.3rem; font-size: var(--t-nota); }
+  @media (max-width: 800px) { li { grid-template-columns: minmax(0, 1fr); } }
 </style>
