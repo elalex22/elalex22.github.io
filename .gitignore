@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.env
+
+# Material interno: solo en local, nunca en el repo
+/BRIEF.md
+/PRIMER_PROMPT.md
+/contenido/
+/referencias/
+/capturas/
+/informes/
