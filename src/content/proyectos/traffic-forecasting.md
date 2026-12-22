@@ -50,8 +50,12 @@ Three out of four test instants are trivial, because the reading has not changed
 
 The seven-day lag was also contaminated in the first week of the test period, because it looked back into the corrupted months.
 
-## What I learned and next steps
-
 The training script does not fix a random seed, and each run varies by 1% to 3%. Small gaps between similar architectures therefore mean little.
 
-[[PENDIENTE: qué aprendiste y siguientes pasos del TFG, con tus palabras]]
+## What I learned and what's next
+
+The hardest part wasn't the model, it was the data. I integrated traffic counts, road segment status, bike counters, Valenbisi stations, noise sensors, AEMET weather and the OpenStreetMap road network into one graph, and most of my time went into checking quality: I excluded eight months of corrupted data rather than let them leak into training and evaluation.
+
+What surprised me was how hard the baseline was to beat. Fifteen minutes ahead, traffic rarely changes much, so "assume nothing changes" is a strong forecast. The graph attention network still improved on it by 24.5%, but less than I expected, and that taught me to always measure against a simple baseline before trusting a complex model.
+
+With three more months, I would focus on generalisation: testing the model on periods and events it hasn't seen, such as festivities or roadworks, checking how it degrades when sensors go missing, and trying longer horizons where persistence is weaker.
