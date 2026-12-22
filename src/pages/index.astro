@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Casos from '../components/Casos.astro';
+import MapaTrafico from '../components/figuras/MapaTrafico.astro';
 import MasTrabajo from '../components/MasTrabajo.astro';
 import { listar } from '../lib/proyectos';
 import { perfil } from '../lib/perfil';
@@ -9,9 +10,12 @@ const destacados = casos.filter((p) => p.data.destacado);
 ---
 <Base>
   <section class="presentacion">
-    <h1>{perfil.titular}</h1>
-    <p>{perfil.resumen}</p>
-    {/* Fase 3: aquí entra la Figura 1, el mapa de tráfico */}
+    <div class="intro">
+      <h1>{perfil.titular}</h1>
+      <p>I’m a data scientist from Valencia, looking for a junior role in data consulting or finance. Figure 1 puts my thesis model, a graph attention network (GAT), next to the simplest forecast there is: persistence, which assumes the next reading equals the last one.</p>
+      <p class="enlaces"><a href="https://trafico-valencia.streamlit.app">See the live demo</a></p>
+    </div>
+    <MapaTrafico />
   </section>
 
   <section aria-labelledby="casos">
@@ -34,8 +38,16 @@ const destacados = casos.filter((p) => p.data.destacado);
 
 <style>
   .presentacion { padding-block: 28px var(--e-5); }
-  .presentacion h1 { max-width: 13em; }
-  .presentacion p { margin-top: 1.25rem; max-width: 27em; }
+  .intro p { margin-top: 1.25rem; max-width: 29em; }
+  .intro .enlaces { margin-top: 0.35rem; }
+  /* Escritorio: texto, pie y leyenda a la izquierda; mapa a la derecha */
+  @media (min-width: 801px) {
+    .presentacion { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: 24px 56px; }
+    .presentacion :global(.mapa) { display: contents; }
+    .presentacion :global(.visor) { grid-column: 2; grid-row: 1 / 3; }
+    .presentacion :global(figcaption) { grid-column: 1; grid-row: 2; align-self: start; }
+  }
+  @media (max-width: 800px) { .presentacion { padding-top: 16px; } .intro { margin-bottom: 28px; } }
   .todos { padding-top: var(--e-4); }
   .todos a { display: inline-block; padding: 0.5rem 0; }
   .sobre { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 28px; align-items: start; padding-top: var(--e-5); }

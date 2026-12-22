@@ -1,0 +1,196 @@
+---
+// Figura 1: error del GAT frente a la persistencia en los 1.035 sensores.
+// El texto del pie se calcula al compilar: se lee aunque el mapa no llegue a cargar.
+import trafico from '../../data/trafico-2025-09-20.json';
+import { HORA_INICIAL, leyendas, resumen, textoHora, titulos, type Trafico } from '../../lib/mapa';
+
+const datos = trafico as Trafico;
+const vistas = [['dif', 'Difference'], ['gat', 'GAT'], ['pers', 'Persistence']] as const;
+---
+<figure class="mapa" data-mapa>
+  <div class="visor">
+    <div class="controles">
+      <fieldset>
+        <legend class="oculto">Choose a map</legend>
+        {vistas.map(([valor, nombre], i) => (
+          <label><input type="radio" name="vista" value={valor} checked={i === 0} autocomplete="off" /><span>{nombre}</span></label>
+        ))}
+      </fieldset>
+      <div class="hora">
+        <output for="hora">{textoHora(HORA_INICIAL)}</output>
+        <label class="oculto" for="hora">Hour of the day</label>
+        <input id="hora" type="range" min="0" max="23" value={HORA_INICIAL} aria-valuetext={textoHora(HORA_INICIAL)} autocomplete="off" />
+      </div>
+    </div>
+    <p class="titulo" id="mapa-titulo">{titulos.dif}</p>
+    <div class="lienzo">
+      <canvas class="anterior" aria-hidden="true"></canvas>
+      <canvas class="actual" role="img" aria-labelledby="mapa-titulo" aria-describedby="mapa-resumen"></canvas>
+      <p class="aviso cargando">Loading the map</p>
+      <p class="aviso fallo" hidden>The map did not load. The <a href="https://trafico-valencia.streamlit.app">live demo</a> shows the same model.</p>
+      <noscript><p class="aviso">The map needs JavaScript. The <a href="https://trafico-valencia.streamlit.app">live demo</a> shows the same model.</p></noscript>
+    </div>
+  </div>
+  <figcaption>
+    <p class="resumen">Figure 1. <span id="mapa-resumen" aria-live="polite">{resumen(datos, HORA_INICIAL)}</span></p>
+    <div class="leyenda" data-vista="dif">
+      <i></i>
+      <p><span>{leyendas.dif[0]}</span><span>{leyendas.dif[1]}</span></p>
+    </div>
+    <p class="fuente">Saturday 20 September 2025, opening at the busiest hour. Thin, dim lines are sensors with no reading at that hour. Predictions come from the rebuilt pipeline in the repository. Traffic data: Ajuntament de València, CC BY 4.0. Street network: © OpenStreetMap contributors.</p>
+  </figcaption>
+</figure>
+
+<script>
+  import DATOS_URL from '../../data/trafico-2025-09-20.json?url';
+  import { TOPE, error, leyendas, resumen, textoHora, titulos, ventaja, type Trafico, type Vista } from '../../lib/mapa';
+
+  const raiz = document.querySelector<HTMLElement>('[data-mapa]')!;
+  const $ = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+  const lienzo = $<HTMLElement>('.lienzo'), canvas = $<HTMLCanvasElement>('.actual'), anterior = $<HTMLCanvasElement>('.anterior'), rango = $<HTMLInputElement>('#hora');
+  let datos: Trafico | undefined;
+
+  // Los colores salen de tokens.css
+  const css = getComputedStyle(document.documentElement);
+  const token = (n: string) => css.getPropertyValue(n).trim();
+  const rgb = (hex: string) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+  const rampa = (...nombres: string[]) => nombres.map((n) => rgb(token(n)));
+  const DIF = rampa('--dato-peor-2', '--dato-peor-1', '--dato-neutro', '--dato-mejor-1', '--dato-mejor-2');
+  const ERROR = rampa('--dato-error-0', '--dato-mejor-1', '--dato-mejor-2');
+  const VACIO = token('--linea');
+
+  function color(paradas: number[][], t: number) {
+    t = Math.max(0, Math.min(1, t)) * (paradas.length - 1);
+    const i = Math.min(Math.floor(t), paradas.length - 2);
+    return `rgb(${paradas[i].map((v, k) => Math.round(v + (paradas[i + 1][k] - v) * (t - i))).join()})`;
+  }
+
+  const vista = () => $<HTMLInputElement>('input[name=vista]:checked').value as Vista;
+
+  function dibujar(t: Trafico, v: Vista, h: number) {
+    const { width, height } = canvas.getBoundingClientRect();
+    if (!width) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2), x = canvas.getContext('2d')!;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    x.scale(dpr, dpr);
+    x.lineCap = x.lineJoin = 'round';
+    const margen = 6, [ancho, alto] = [7790, 6720]; // caja de la red de sensores, en metros
+    const escala = Math.min((width - 2 * margen) / ancho, (height - 2 * margen) / alto);
+    const dx = (width - ancho * escala) / 2, dy = (height - alto * escala) / 2, grosor = Math.max(1.15, escala * 26);
+    const tope = v === 'dif' ? TOPE.dif : TOPE.error;
+    t.sensores
+      .map((puntos, i) => ({ puntos, valor: v === 'dif' ? ventaja(t, h, i) : error(t, v, h, i) }))
+      .sort((a, b) => Math.abs(a.valor ?? -1) * (a.valor === null ? -1 : 1) - Math.abs(b.valor ?? -1) * (b.valor === null ? -1 : 1))
+      .forEach(({ puntos, valor }) => {
+        x.beginPath();
+        for (let k = 0; k < puntos.length; k += 2) x.lineTo(puntos[k] * escala + dx, puntos[k + 1] * escala + dy);
+        if (valor === null) {
+          x.strokeStyle = VACIO;
+          x.lineWidth = Math.max(0.8, grosor * 0.4);
+        } else {
+          x.strokeStyle = v === 'dif' ? color(DIF, 0.5 + valor / (2 * tope)) : color(ERROR, valor / tope);
+          x.lineWidth = grosor * (0.6 + Math.min(1, Math.abs(valor) / tope) * 0.9);
+        }
+        x.stroke();
+      });
+  }
+
+  function actualizar() {
+    const v = vista(), h = Number(rango.value);
+    $('output').textContent = textoHora(h);
+    rango.setAttribute('aria-valuetext', textoHora(h));
+    $('#mapa-titulo').textContent = titulos[v];
+    $<HTMLElement>('.leyenda').dataset.vista = v;
+    raiz.querySelectorAll('.leyenda span').forEach((s, i) => (s.textContent = leyendas[v][i]));
+    if (!datos) return;
+    dibujar(datos, v, h);
+    const texto = resumen(datos, h), salida = $('#mapa-resumen');
+    if (salida.textContent !== texto) salida.textContent = texto;
+  }
+
+  let pedido = 0;
+  const pedir = () => { cancelAnimationFrame(pedido); pedido = requestAnimationFrame(actualizar); };
+  rango.addEventListener('input', pedir);
+
+  // Al cambiar de vista, el mapa anterior se desvanece sobre el nuevo para seguir qué calles cambian.
+  // Con el teclado o con movimiento reducido el cambio es inmediato.
+  const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)');
+  $('fieldset').addEventListener('change', (e) => {
+    if (datos && !sinMovimiento.matches && !(e.target as Element).matches(':focus-visible')) {
+      anterior.width = canvas.width;
+      anterior.height = canvas.height;
+      anterior.getContext('2d')!.drawImage(canvas, 0, 0);
+      anterior.getAnimations().forEach((a) => a.cancel());
+      anterior.animate({ opacity: [1, 0] }, { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+    }
+    actualizar();
+  });
+  new ResizeObserver(pedir).observe(canvas);
+
+  // Primero el texto: los datos se piden cuando la página ya ha cargado
+  async function cargar() {
+    try {
+      const r = await fetch(DATOS_URL, { priority: 'low' });
+      if (!r.ok) throw new Error(String(r.status));
+      datos = await r.json();
+      actualizar();
+      $<HTMLElement>('.cargando').hidden = true;
+      raiz.dataset.listo = '';
+    } catch {
+      $<HTMLElement>('.cargando').hidden = true;
+      $<HTMLElement>('.fallo').hidden = false;
+      $<HTMLElement>('.controles').inert = true;
+      lienzo.dataset.error = '';
+    }
+  }
+  if (document.readyState === 'complete') cargar();
+  else addEventListener('load', cargar, { once: true });
+</script>
+
+<style>
+  .mapa { display: grid; gap: 14px; }
+  @media (scripting: none) { .controles { visibility: hidden; } .cargando { display: none; } }
+  .controles { display: flex; flex-wrap: wrap; gap: 0 36px; align-items: center; }
+  .controles[inert] { opacity: 0.4; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+  fieldset label { position: relative; display: inline-flex; align-items: center; min-height: 44px; color: var(--secundario); cursor: pointer; }
+  fieldset input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  fieldset span { padding: 0.15rem 0; border-bottom: 2px solid transparent; }
+  input:checked + span { color: var(--texto); border-color: currentColor; }
+  input:focus-visible + span { outline: 2px solid var(--texto); outline-offset: 4px; }
+  .hora { flex: 1 1 14rem; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1.25rem; align-items: center; }
+  output { min-width: 3.1em; font-size: 1.75rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+
+  input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+  input[type='range']::-webkit-slider-runnable-track { height: 2px; background: var(--secundario); }
+  input[type='range']::-moz-range-track { height: 2px; background: var(--secundario); }
+  input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -9px; border: 0; border-radius: 50%; background: var(--texto); }
+  input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--texto); }
+
+  .titulo { margin: 0.35rem 0 0.5rem; font-weight: 600; }
+  .lienzo { position: relative; aspect-ratio: 1.16; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .anterior { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .aviso { position: absolute; inset: 40% 10% auto; text-align: center; color: var(--secundario); }
+
+  /* Solo se ve si la carga se alarga: así no parpadea en una red normal */
+  .cargando { animation: esperar 600ms step-end; }
+  @keyframes esperar { from { opacity: 0; } }
+
+  figcaption { display: grid; gap: 14px; }
+  .resumen { font-family: var(--serif); font-weight: 500; font-size: 1.1875rem; line-height: 1.4; }
+  .leyenda { font-size: 0.9375rem; color: var(--secundario); }
+  .leyenda i { display: block; height: 8px; margin-bottom: 0.35rem; }
+  .leyenda[data-vista='dif'] i { background: linear-gradient(90deg, var(--dato-peor-2), var(--dato-peor-1), var(--dato-neutro), var(--dato-mejor-1), var(--dato-mejor-2)); }
+  .leyenda:not([data-vista='dif']) i { background: linear-gradient(90deg, var(--dato-error-0), var(--dato-mejor-1), var(--dato-mejor-2)); }
+  .leyenda p { display: flex; justify-content: space-between; gap: 1rem; }
+  .leyenda span:last-child { text-align: right; }
+  .fuente { font-size: 0.875rem; line-height: 1.5; color: var(--secundario); }
+
+  @media (max-width: 800px) {
+    .controles > * { flex-basis: 100%; }
+    fieldset { gap: 0 1.75rem; }
+    .leyenda { order: -1; }
+  }
+</style>
