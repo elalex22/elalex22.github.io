@@ -1,0 +1,31 @@
+---
+import datos from '../../data/equipo.json';
+import Grafica from './Grafica.astro';
+const MAX_Y = 6.5;
+const nube = (puntos: number[][]) => puntos.map(([c, v]) => `M${Math.round(c * 1000)} ${Math.round(1000 - (v / MAX_Y) * 1000)}h.1`).join('');
+const alt = 'Scatter plot of vibration against load. Normal readings rise together with load, from about 1.8 millimetres per second at low load to about 3.5 at high load. The highlighted event sits well above them: about 3.2 at a load of only 0.35.';
+---
+<Grafica
+  ejeY="Vibration, mm/s" ejeX="Load, from 0 to 1" alt={alt}
+  x={[0, 0.25, 0.5, 0.75, 1].map((v) => ({ en: v * 100, texto: String(v) }))}
+  y={[0, 2, 4, 6].map((v) => ({ en: (v / MAX_Y) * 100, texto: String(v) }))}
+>
+  <path class="normal" d={nube(datos.normal)} />
+  <path class="otros" d={nube(datos.otros)} />
+  <path class="evento" d={nube(datos.evento)} />
+  <Fragment slot="etiquetas">
+    <span class="etiqueta" style="right:66%;bottom:60%">This event</span>
+    <span class="etiqueta" style="left:44%;bottom:15%">Normal readings</span>
+    <span class="etiqueta" style="left:44%;top:0">Other labelled anomalies</span>
+  </Fragment>
+  <Fragment slot="pie">
+    Figure 1. The highlighted event vibrates at 3.2 mm/s, a normal value at high load. But its load is only about 0.35, where the typical reading is 1.8.
+    <small>Every reading in the dataset that has both values. A fixed limit on vibration alone would not separate the event from normal work at high load.</small>
+  </Fragment>
+</Grafica>
+
+<style>
+  .normal { stroke: #8f877d; stroke-width: 3.5; opacity: 0.6; }
+  .otros { stroke: var(--dato-peor-1); stroke-width: 5; }
+  .evento { stroke: var(--dato-peor-2); stroke-width: 7; }
+</style>

@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Figura from '../../components/figuras/Figura.astro';
 import Notas from '../../components/Notas.astro';
 import { listar, urlDe } from '../../lib/proyectos';
 
@@ -16,7 +17,7 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { proyecto, siguiente } = Astro.props;
-const { title, description, pregunta, image, imageAlt } = proyecto.data;
+const { title, description, pregunta, image, imageAlt, figura } = proyecto.data;
 const { Content } = await render(proyecto);
 ---
 <Base titulo={title} descripcion={description}>
@@ -29,6 +30,7 @@ const { Content } = await render(proyecto);
       <div class="notas-caja"><Notas proyecto={proyecto} completas /></div>
       <div class="cuerpo">
         {image && <Image src={image} alt={imageAlt ?? ''} widths={[400, 800, 1200]} sizes="(max-width: 800px) 100vw, 800px" />}
+        {figura && <div class="figura"><Figura nombre={figura} /></div>}
         <div class="prosa"><Content /></div>
       </div>
     </div>
@@ -42,9 +44,11 @@ const { Content } = await render(proyecto);
   header .pregunta { margin-top: 1rem; }
   .con-margen { row-gap: var(--e-3); }
   .cuerpo { grid-column: 1; grid-row: 1; }
-  .notas-caja { grid-column: 2; grid-row: 1; }
+  .figura { max-width: 45rem; margin-bottom: var(--e-4); }
+  /* Las notas acompañan la lectura al bajar */
+  .notas-caja { grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: 2rem; }
   .siguiente { display: grid; justify-items: start; padding-top: var(--e-5); }
   .siguiente a { font-family: var(--serif); font-weight: 600; font-size: var(--t-h3); line-height: 1.25; padding: 0.4rem 0; }
   /* En móvil, primero el contexto y luego el texto */
-  @media (max-width: 800px) { .cuerpo, .notas-caja { grid-column: 1; grid-row: auto; } }
+  @media (max-width: 800px) { .cuerpo, .notas-caja { grid-column: 1; grid-row: auto; } .notas-caja { position: static; } }
 </style>

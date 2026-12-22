@@ -9,6 +9,8 @@ estado: terminado
 date: 2026-12-14
 categories: [Anomaly detection, Time series]
 repo: https://github.com/elalex22/abnormal-equipment-behaviour
+resultado: 4 of 4 events caught. The baseline, a rolling z-score, caught 1.
+figura: equipo
 notas:
   - Take-home case study
   - Alerts written for operators to read
@@ -35,7 +37,7 @@ All three share the same alert rule, so the comparison is about the score and no
 ## Results against the baseline
 
 | Test set, 4 events | Events caught | False alerts per 1,000 rows |
-| --- | --- | --- |
+| --- | ---: | ---: |
 | Rolling z-score (baseline) | 1 of 4 | 1.25 |
 | Isolation Forest | 0 of 4 | 0 |
 | Load residual | 4 of 4 | 0 |

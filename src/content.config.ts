@@ -20,6 +20,8 @@ const proyectos = defineCollection({
         image: image().optional(),
         imageAlt: z.string().optional(),
         pregunta: z.string().optional(),
+        resultado: z.string().optional(), // una frase para el listado /work/; si falta, sale la descripción
+        figura: z.enum(['trafico', 'equipo', 'impago']).optional(), // ver components/figuras/Figura.astro
         notas: z.array(z.string()).default([]),
         enlaces: z.array(z.strictObject({ texto: z.string(), url: z.url() })).default([]),
       })

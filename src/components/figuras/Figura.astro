@@ -1,0 +1,9 @@
+---
+// Traduce el campo "figura" de un proyecto a su componente
+import Equipo from './Equipo.astro';
+import Impago from './Impago.astro';
+import MapaTrafico from './MapaTrafico.astro';
+interface Props { nombre: 'trafico' | 'equipo' | 'impago' }
+const Componente = { trafico: MapaTrafico, equipo: Equipo, impago: Impago }[Astro.props.nombre];
+---
+<Componente />

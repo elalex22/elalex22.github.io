@@ -14,6 +14,8 @@ enlaces:
     url: https://trafico-valencia.streamlit.app
   - texto: Read the thesis (in Spanish)
     url: https://riunet.upv.es/handle/10251/242731
+resultado: 24.5% less error than persistence, the simplest baseline.
+figura: trafico
 notas:
   - Bachelor’s thesis at UPV, graded 10/10
   - Ships with Docker, tests and CI
@@ -38,7 +40,7 @@ The split follows time. Training runs from March 2023 to May 2024, validation fr
 ## Results against the baseline
 
 | Test set, as reported in the thesis | Mean absolute error |
-| --- | --- |
+| --- | ---: |
 | Persistence | 37.55 veh/h |
 | Graph attention network | 28.35 veh/h |
 

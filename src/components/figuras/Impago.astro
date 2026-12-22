@@ -1,0 +1,39 @@
+---
+import datos from '../../data/impago.json';
+import Grafica from './Grafica.astro';
+const MAX_Y = 4.5, INICIO = 2002, FIN = 2026;
+const filas = datos as [string, number, number][];
+const enX = (f: string) => ((Number(f.slice(0, 4)) + (Number(f.slice(5)) - 1) / 12 - INICIO) / (FIN - INICIO)) * 100;
+const linea = (k: 1 | 2) => 'M' + filas.map((r) => `${(enX(r[0]) * 10).toFixed(1)} ${(1000 - (r[k] / MAX_Y) * 1000).toFixed(1)}`).join('L');
+const alt = 'Line chart of the 12-month default rate from 2002 to 2025 under two definitions. Both peak at 3.39% in March 2009. In March 2020 the strict definition reaches 4.09%, while the main definition stays at 0.38%.';
+---
+<Grafica
+  ejeY="Loans defaulting within 12 months, %" alt={alt}
+  x={[2005, 2010, 2015, 2020, 2025].map((a) => ({ en: enX(`${a}-01`), texto: String(a) }))}
+  y={[0, 1, 2, 3, 4].map((v) => ({ en: (v / MAX_Y) * 100, texto: String(v) }))}
+>
+  <path class="estricta" d={linea(2)} />
+  <path class="principal" d={linea(1)} />
+  <Fragment slot="etiquetas">
+    <span class="etiqueta" style={`left:${enX('2010-01')}%;bottom:64%`}>March 2009:<br />3.39%</span>
+    <span class="etiqueta der" style={`right:${100 - enX('2019-08')}%;top:1%`}>March 2020,<br />strict: 4.09%</span>
+    <span class="etiqueta der ancha" style={`right:${100 - enX('2018-12')}%;bottom:24%`}>March 2020,<br />main: 0.38%</span>
+  </Fragment>
+  <Fragment slot="pie">
+    <span class="clave"><span><i class="p"></i>Main definition</span><span><i class="e"></i>Strict definition, counting agreed payment pauses</span></span>
+    Figure 1. Same loans, two definitions of default. Counting payment pauses makes 2020 look worse than 2009; leaving them out, it hardly shows.
+    <small>Observed rates, not a forecast, for loans alive at the end of each quarter from March 2002 to June 2025. The sample takes the same number of loans from each year, so these are not the rates of the real portfolio. Source: Freddie Mac Single-Family Loan-Level Dataset.</small>
+  </Fragment>
+</Grafica>
+
+<style>
+  .principal { stroke: var(--texto); stroke-width: 2; }
+  .estricta { stroke: var(--dato-peor-1); stroke-width: 2.5; }
+  .der { text-align: right; }
+  @media (max-width: 600px) { .ancha { display: none; } } /* en móvil taparía la línea */
+  .clave { display: flex; flex-wrap: wrap; gap: 0.2rem 1.5rem; margin-bottom: 0.7rem; font-family: var(--sans); font-weight: 400; font-size: 0.9375rem; }
+  .clave > span { display: inline-flex; align-items: center; gap: 0.5rem; }
+  i { width: 20px; height: 3px; flex: none; }
+  .p { background: var(--texto); }
+  .e { background: var(--dato-peor-1); }
+</style>
