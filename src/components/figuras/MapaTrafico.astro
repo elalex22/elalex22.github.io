@@ -27,8 +27,8 @@ const vistas = [['dif', 'Difference'], ['gat', 'GAT'], ['pers', 'Persistence']] 
       <canvas class="anterior" aria-hidden="true"></canvas>
       <canvas class="actual" role="img" aria-labelledby="mapa-titulo" aria-describedby="mapa-resumen"></canvas>
       <p class="aviso cargando">Loading the map</p>
-      <p class="aviso fallo" hidden>The map did not load. The <a href="https://trafico-valencia.streamlit.app">live demo</a> shows the same model.</p>
-      <noscript><p class="aviso">The map needs JavaScript. The <a href="https://trafico-valencia.streamlit.app">live demo</a> shows the same model.</p></noscript>
+      <p class="aviso fallo" hidden>Figure 1, the traffic map, did not load. The <a href="https://trafico-valencia.streamlit.app">live demo</a> shows the same model.</p>
+      <noscript><p class="aviso">Figure 1, the traffic map, needs JavaScript. The <a href="https://trafico-valencia.streamlit.app">live demo</a> shows the same model.</p></noscript>
     </div>
   </div>
   <figcaption>
@@ -47,7 +47,7 @@ const vistas = [['dif', 'Difference'], ['gat', 'GAT'], ['pers', 'Persistence']] 
 
   const raiz = document.querySelector<HTMLElement>('[data-mapa]')!;
   const $ = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
-  const lienzo = $<HTMLElement>('.lienzo'), canvas = $<HTMLCanvasElement>('.actual'), anterior = $<HTMLCanvasElement>('.anterior'), rango = $<HTMLInputElement>('#hora');
+  const canvas = $<HTMLCanvasElement>('.actual'), anterior = $<HTMLCanvasElement>('.anterior'), rango = $<HTMLInputElement>('#hora');
   let datos: Trafico | undefined;
 
   // Los colores salen de tokens.css
@@ -140,8 +140,7 @@ const vistas = [['dif', 'Difference'], ['gat', 'GAT'], ['pers', 'Persistence']] 
     } catch {
       $<HTMLElement>('.cargando').hidden = true;
       $<HTMLElement>('.fallo').hidden = false;
-      $<HTMLElement>('.controles').inert = true;
-      lienzo.dataset.error = '';
+      raiz.dataset.error = ''; // el CSS deja solo el aviso
     }
   }
   if (document.readyState === 'complete') cargar();
@@ -150,9 +149,7 @@ const vistas = [['dif', 'Difference'], ['gat', 'GAT'], ['pers', 'Persistence']] 
 
 <style>
   .mapa { display: grid; gap: 14px; }
-  @media (scripting: none) { .controles { visibility: hidden; } .cargando { display: none; } }
   .controles { display: flex; flex-wrap: wrap; gap: 0 36px; align-items: center; }
-  .controles[inert] { opacity: 0.4; }
   fieldset { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; padding: 0; border: 0; min-width: 0; }
   fieldset label { position: relative; display: inline-flex; align-items: center; min-height: 44px; color: var(--secundario); cursor: pointer; }
   fieldset input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
@@ -177,6 +174,16 @@ const vistas = [['dif', 'Difference'], ['gat', 'GAT'], ['pers', 'Persistence']] 
   /* Solo se ve si la carga se alarga: así no parpadea en una red normal */
   .cargando { animation: esperar 600ms step-end; }
   @keyframes esperar { from { opacity: 0; } }
+
+  /* Sin mapa (fallo de carga o sin JavaScript) queda solo el aviso, sin hueco */
+  .mapa[data-error] :is(.controles, .titulo, canvas, figcaption) { display: none; }
+  .mapa[data-error] .lienzo { aspect-ratio: auto; }
+  .mapa[data-error] .aviso { position: static; text-align: left; }
+  @media (scripting: none) {
+    .mapa :is(.controles, .titulo, canvas, figcaption, .cargando) { display: none; }
+    .mapa .lienzo { aspect-ratio: auto; }
+    .mapa .aviso { position: static; text-align: left; }
+  }
 
   figcaption { display: grid; gap: 14px; }
   .resumen { font-family: var(--serif); font-weight: 500; font-size: 1.1875rem; line-height: 1.4; }

@@ -48,6 +48,11 @@ const destacados = casos.filter((p) => p.data.destacado);
     .presentacion :global(figcaption) { grid-column: 1; grid-row: 2; align-self: start; }
   }
   @media (max-width: 800px) { .presentacion { padding-top: 16px; } .intro { margin-bottom: 28px; } }
+  /* Si el mapa falla, el aviso va bajo el texto y ya trae el enlace a la demo */
+  .presentacion:has(:global([data-error])) { display: block; }
+  .presentacion:has(:global([data-error])) .enlaces { display: none; }
+  .presentacion:has(:global([data-error])) .intro { margin-bottom: 1.25rem; }
+  @media (scripting: none) { .presentacion { display: block; } .presentacion .enlaces { display: none; } .presentacion .intro { margin-bottom: 1.25rem; } }
   .todos { padding-top: var(--e-4); }
   .todos a { display: inline-block; padding: 0.5rem 0; }
   .sobre { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 28px; align-items: start; padding-top: var(--e-5); }
