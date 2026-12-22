@@ -1,0 +1,23 @@
+---
+// Lista de casos: la usan la portada (solo destacados) y /work/ (todos)
+import Notas from './Notas.astro';
+import { urlDe, type Proyecto } from '../lib/proyectos';
+interface Props { casos: Proyecto[] }
+const { casos } = Astro.props;
+---
+{casos.map((p) => (
+  <article class="con-margen">
+    <div>
+      <h3><a href={urlDe(p)}>{p.data.title}</a></h3>
+      <p class="pregunta">{p.data.pregunta}</p>
+      <p class="texto">{p.data.description}</p>
+    </div>
+    <Notas proyecto={p} />
+  </article>
+))}
+
+<style>
+  article { padding-top: var(--e-4); row-gap: 1.1rem; }
+  .pregunta { margin: 0.5rem 0 0.9rem; }
+  .texto { max-width: 38em; }
+</style>

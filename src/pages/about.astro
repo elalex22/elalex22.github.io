@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="About" descripcion="Alejandro Navarro, Data Science graduate from the Universitat Politècnica de València.">
+  <h1>About</h1>
+  <div class="con-margen">
+    <img src="/foto.jpg" width="390" height="488" alt="Portrait of Alejandro Navarro" />
+    <div class="prosa">
+      <p>I’m Alejandro Navarro del Castillo, a data scientist from Valencia. I like to get to the why of a model: what it is really learning, whether it holds up when it is tested properly, and how to explain it so that someone without a technical background can make a decision with it.</p>
+      <p>I’m looking for a junior role in data consulting, above all in the financial sector: risk, scoring and simulation. I’m also interested in data for professional sport, in scouting and performance.</p>
+      <h2>Education</h2>
+      <p>Bachelor’s degree in Data Science, Universitat Politècnica de València, 2022–2026. My <a href="/work/traffic-forecasting/">thesis on traffic forecasting</a> was graded 10/10.</p>
+      <p>Erasmus exchange in Gdańsk, Poland, from September 2025 to February 2026.</p>
+      <h2>Languages</h2>
+      <ul>
+        <li>Spanish: native</li>
+        <li>Valencian: C1</li>
+        <li>English: B2 (Cambridge First), with working proficiency above that after my Erasmus in Gdańsk</li>
+      </ul>
+      <h2>Outside work</h2>
+      <p>I do sport, follow Spanish-language urban music closely, and enjoy a good conversation with friends.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  h1 { padding-block: 28px var(--e-3); }
+  .con-margen { row-gap: var(--e-3); }
+  img { grid-column: 2; grid-row: 1; width: 180px; filter: grayscale(1); }
+  .prosa { grid-column: 1; grid-row: 1; }
+  @media (max-width: 800px) { img, .prosa { grid-column: 1; grid-row: auto; } }
+</style>

@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Casos from '../components/Casos.astro';
+import MasTrabajo from '../components/MasTrabajo.astro';
+import { listar } from '../lib/proyectos';
+import { perfil } from '../lib/perfil';
+const casos = await listar('case');
+const destacados = casos.filter((p) => p.data.destacado);
+---
+<Base>
+  <section class="presentacion">
+    <h1>{perfil.titular}</h1>
+    <p>{perfil.resumen}</p>
+    {/* Fase 3: aquí entra la Figura 1, el mapa de tráfico */}
+  </section>
+
+  <section aria-labelledby="casos">
+    <h2 id="casos">Case studies</h2>
+    <Casos casos={destacados} />
+    {casos.length > destacados.length && <p class="todos"><a href="/work/">See all case studies</a></p>}
+  </section>
+
+  <MasTrabajo />
+
+  <section class="sobre" aria-labelledby="sobre">
+    <img src="/foto.jpg" width="390" height="488" loading="lazy" alt="Portrait of Alejandro Navarro" />
+    <div>
+      <h2 id="sobre">About</h2>
+      <p>Data Science graduate from the Universitat Politècnica de València. I like to find out what a model is really learning, test it properly, and explain it so that someone without a technical background can act on it.</p>
+      <p class="enlaces"><a href="/about/">More about me</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .presentacion { padding-block: 28px var(--e-5); }
+  .presentacion h1 { max-width: 13em; }
+  .presentacion p { margin-top: 1.25rem; max-width: 27em; }
+  .todos { padding-top: var(--e-4); }
+  .todos a { display: inline-block; padding: 0.5rem 0; }
+  .sobre { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 28px; align-items: start; padding-top: var(--e-5); }
+  .sobre img { width: 180px; filter: grayscale(1); }
+  .sobre h2 { font-size: var(--t-h3); margin-bottom: var(--e-1); }
+  .sobre div { max-width: 36em; }
+  @media (max-width: 480px) { .sobre { grid-template-columns: minmax(0, 1fr); } }
+</style>

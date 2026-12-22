@@ -1,0 +1,27 @@
+---
+// Notas al margen: contexto, estado y enlaces de un proyecto
+import type { Proyecto } from '../lib/proyectos';
+interface Props { proyecto: Proyecto; completas?: boolean }
+const { proyecto, completas = false } = Astro.props;
+const { title, estado, notas, date, categories, enlaces, repo } = proyecto.data;
+const fecha = date?.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<div class="notas">
+  <ul role="list">
+    {estado === 'en-curso' && <li>In progress</li>}
+    {notas.map((n) => <li>{n}</li>)}
+    {completas && fecha && <li>{fecha}</li>}
+    {completas && categories.length > 0 && <li>{categories.join(', ')}</li>}
+  </ul>
+  <p class="enlaces">
+    {enlaces.map((e) => <a href={e.url}>{e.texto}</a>)}
+    <a href={repo}>Code<span class="oculto"> for {title}</span></a>
+  </p>
+</div>
+
+<style>
+  .notas { align-self: start; border-left: 1px solid var(--linea); padding-left: 20px; font-size: var(--t-nota); line-height: 1.45; }
+  ul { color: var(--secundario); }
+  li + li { margin-top: 0.4rem; }
+  .enlaces { margin-top: 0.35rem; }
+</style>

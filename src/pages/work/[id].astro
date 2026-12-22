@@ -1,0 +1,50 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Notas from '../../components/Notas.astro';
+import { listar, urlDe } from '../../lib/proyectos';
+
+// Solo los casos tienen página propia
+export const getStaticPaths = (async () => {
+  const casos = await listar('case');
+  return casos.map((proyecto, i) => ({
+    params: { id: proyecto.id },
+    props: { proyecto, siguiente: casos.length > 1 ? casos[(i + 1) % casos.length] : undefined },
+  }));
+}) satisfies GetStaticPaths;
+
+const { proyecto, siguiente } = Astro.props;
+const { title, description, pregunta, image, imageAlt } = proyecto.data;
+const { Content } = await render(proyecto);
+---
+<Base titulo={title} descripcion={description}>
+  <article>
+    <header>
+      <h1>{title}</h1>
+      <p class="pregunta">{pregunta}</p>
+    </header>
+    <div class="con-margen">
+      <div class="notas-caja"><Notas proyecto={proyecto} completas /></div>
+      <div class="cuerpo">
+        {image && <Image src={image} alt={imageAlt ?? ''} widths={[400, 800, 1200]} sizes="(max-width: 800px) 100vw, 800px" />}
+        <div class="prosa"><Content /></div>
+      </div>
+    </div>
+  </article>
+  {siguiente && <p class="siguiente"><span class="suave">Next case</span><a href={urlDe(siguiente)}>{siguiente.data.title}</a></p>}
+</Base>
+
+<style>
+  header { padding-block: 28px var(--e-4); }
+  header h1 { max-width: 16em; }
+  header .pregunta { margin-top: 1rem; }
+  .con-margen { row-gap: var(--e-3); }
+  .cuerpo { grid-column: 1; grid-row: 1; }
+  .notas-caja { grid-column: 2; grid-row: 1; }
+  .siguiente { display: grid; justify-items: start; padding-top: var(--e-5); }
+  .siguiente a { font-family: var(--serif); font-weight: 600; font-size: var(--t-h3); line-height: 1.25; padding: 0.4rem 0; }
+  /* En móvil, primero el contexto y luego el texto */
+  @media (max-width: 800px) { .cuerpo, .notas-caja { grid-column: 1; grid-row: auto; } }
+</style>

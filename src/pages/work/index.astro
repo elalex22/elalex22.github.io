@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import Casos from '../../components/Casos.astro';
+import MasTrabajo from '../../components/MasTrabajo.astro';
+import { listar } from '../../lib/proyectos';
+const casos = await listar('case');
+---
+<Base titulo="Work" descripcion="Case studies and other data science projects by Alejandro Navarro.">
+  <h1>Work</h1>
+  <p class="entrada">Each case starts with a question and ends with what went wrong and what comes next. Every result is shown against a baseline when there is one.</p>
+  <section aria-labelledby="casos">
+    <h2 id="casos">Case studies</h2>
+    <Casos casos={casos} />
+  </section>
+  <MasTrabajo />
+</Base>
+
+<style>
+  h1 { padding-top: 28px; }
+  .entrada { margin-top: 1.25rem; max-width: 34em; }
+  section { padding-top: var(--e-4); }
+</style>

@@ -1,0 +1,23 @@
+---
+import { listar } from '../lib/proyectos';
+const breves = await listar('brief');
+---
+{breves.length > 0 && (
+  <section aria-labelledby="mas">
+    <h2 id="mas">More work</h2>
+    <ul role="list">
+      {breves.map((p) => (
+        <li><a href={p.data.repo}>{p.data.title}</a><p>{p.data.description}</p></li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  section { padding-top: var(--e-5); }
+  ul { margin-top: 0.75rem; }
+  li { display: grid; grid-template-columns: var(--margen-nota) minmax(0, 1fr); gap: 0 48px; align-items: baseline; padding-block: 6px 10px; border-top: 1px solid var(--linea); }
+  a { justify-self: start; font-weight: 600; padding: 0.4rem 0; }
+  p { color: var(--secundario); }
+  @media (max-width: 800px) { li { grid-template-columns: minmax(0, 1fr); } }
+</style>
