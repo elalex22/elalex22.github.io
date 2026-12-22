@@ -56,6 +56,6 @@ The training script does not fix a random seed, and each run varies by 1% to 3%.
 
 The hardest part wasn't the model, it was the data. I integrated traffic counts, road segment status, bike counters, Valenbisi stations, noise sensors, AEMET weather and the OpenStreetMap road network into one graph, and most of my time went into checking quality: I excluded eight months of corrupted data rather than let them leak into training and evaluation.
 
-What surprised me was how hard the baseline was to beat. Fifteen minutes ahead, traffic rarely changes much, so "assume nothing changes" is a strong forecast. The graph attention network still improved on it by 24.5%, but less than I expected, and that taught me to always measure against a simple baseline before trusting a complex model.
+What surprised me was how hard the baseline was to beat. Fifteen minutes ahead, the reading often hasn't changed, partly because the source only updates once an hour, so "assume nothing changes" is a strong forecast. The graph attention network still improved on it by 24.5%, but less than I expected, and that taught me to always measure against a simple baseline before trusting a complex model.
 
 With three more months, I would focus on generalisation: testing the model on periods and events it hasn't seen, such as festivities or roadworks, checking how it degrades when sensors go missing, and trying longer horizons where persistence is weaker.
