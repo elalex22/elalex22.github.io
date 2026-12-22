@@ -1,0 +1,73 @@
+---
+import '@fontsource/stix-two-text/400-italic.css';
+import '@fontsource/stix-two-text/500.css';
+import '@fontsource/stix-two-text/600.css';
+import '@fontsource-variable/source-sans-3/wght.css';
+// Se precargan las dos letras de la primera pantalla para que el texto no salte
+import serif from '@fontsource/stix-two-text/files/stix-two-text-latin-500-normal.woff2?url';
+import sans from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { perfil } from '../lib/perfil';
+
+interface Props { titulo?: string; descripcion?: string; noindex?: boolean }
+const { titulo, descripcion = perfil.resumen, noindex = false } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} | ${perfil.nombre}` : `${perfil.nombre}, data scientist`;
+const ruta = Astro.url.pathname;
+const menu = [
+  { texto: 'Work', url: '/work/' },
+  { texto: 'About', url: '/about/' },
+  { texto: 'Contact', url: '#contact' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(ruta, Astro.site)} />}
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#242220" />
+    {[serif, sans].map((f) => <link rel="preload" as="font" type="font/woff2" href={f} crossorigin />)}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="saltar oculto" href="#contenido">Skip to content</a>
+    <header class="cabecera envoltura">
+      <a class="nombre" href="/">{perfil.nombre}</a>
+      <nav aria-label="Main">
+        <ul role="list">
+          {menu.map(({ texto, url }) => (
+            <li><a href={url} aria-current={ruta === url ? 'page' : url !== '#contact' && ruta.startsWith(url) ? 'true' : undefined}>{texto}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+    <main id="contenido" class="envoltura"><slot /></main>
+    <footer id="contact" class="pie envoltura">
+      <h2>Contact</h2>
+      <p class="enlaces">
+        <a href={`mailto:${perfil.email}`}>{perfil.email}</a>
+        <a href={perfil.linkedin}>LinkedIn</a>
+        <a href={perfil.github}>GitHub</a>
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1.5rem; padding-block: 14px 8px; }
+  .nombre { font-family: var(--serif); font-weight: 600; font-size: 1.375rem; white-space: nowrap; text-decoration: none; padding: 0.4rem 0; }
+  nav ul { display: flex; gap: 1.75rem; }
+  nav a { display: inline-block; padding: 0.6rem 0; text-decoration: none; }
+  nav a:hover, nav a[aria-current] { text-decoration: underline; }
+  .pie { padding-block: var(--e-5) 4.5rem; }
+  .pie h2 { font-size: var(--t-h3); margin-bottom: var(--e-1); }
+  .saltar:focus { position: fixed; z-index: 9; top: 8px; left: 8px; width: auto; height: auto; clip-path: none; padding: 10px 16px; background: var(--texto); color: var(--fondo); }
+  /* En móvil siempre dos filas: así no cambia de altura cuando llega la letra definitiva */
+  @media (max-width: 480px) { .cabecera { flex-direction: column; } nav ul { gap: 1.1rem; } .nombre { font-size: 1.25rem; } }
+</style>

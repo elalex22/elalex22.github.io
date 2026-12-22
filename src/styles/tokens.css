@@ -1,0 +1,38 @@
+/* Todas las decisiones de estilo salen de aquí. Cambiar un valor cambia toda la web. */
+:root {
+  /* Color: casi monocromo. El color fuerte queda reservado para los datos. */
+  --fondo: #242220;
+  --texto: #f1eee8;
+  --secundario: #ada69c;
+  --linea: #45413d;
+
+  /* Datos: verde = el modelo se acerca más; cobre = se acerca más el baseline. */
+  --dato-mejor-2: #b4e6d6;
+  --dato-mejor-1: #5fa79b;
+  --dato-neutro: #5c554e;
+  --dato-peor-1: #b9794f;
+  --dato-peor-2: #f0b48a;
+
+  /* Letra */
+  --serif: 'STIX Two Text', Georgia, serif;
+  --sans: 'Source Sans 3 Variable', system-ui, sans-serif;
+  --t-nota: 1rem;
+  --t-texto: 1.0625rem;
+  --t-pregunta: 1.3125rem;
+  --t-h3: 1.625rem;
+  --t-h2: 2rem;
+  --t-h1: clamp(2.4rem, 4vw, 3.5rem);
+
+  /* Espacio */
+  --ancho: 1200px;
+  --margen-nota: 272px;
+  --lateral: 24px;
+  --e-1: 0.5rem;
+  --e-2: 1rem;
+  --e-3: 1.75rem;
+  --e-4: 3.5rem;
+  --e-5: 5rem;
+}
+@media (min-width: 801px) {
+  :root { --t-texto: 1.125rem; --e-5: 7rem; }
+}
