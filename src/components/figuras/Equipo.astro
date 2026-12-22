@@ -14,13 +14,13 @@ const alt = 'Scatter plot of vibration against load. Normal readings rise togeth
   <path class="otros" d={nube(datos.otros)} />
   <path class="evento" d={nube(datos.evento)} />
   <Fragment slot="etiquetas">
-    <span class="etiqueta" style="right:66%;bottom:60%">This event</span>
-    <span class="etiqueta" style="left:44%;bottom:15%">Normal readings</span>
-    <span class="etiqueta" style="left:44%;top:0">Other labelled anomalies</span>
+    <span class="etiqueta" style="right:76%;bottom:43%;text-align:right">This<br />event</span>
+    <span class="etiqueta" style="left:18%;bottom:4%">Normal readings</span>
+    <span class="etiqueta" style="right:50%;bottom:75%;text-align:right">Other labelled<br />anomalies</span>
   </Fragment>
   <Fragment slot="pie">
     Figure 1. The highlighted event vibrates at 3.2 mm/s, a normal value at high load. But its load is only about 0.35, where the typical reading is 1.8.
-    <small>Every reading in the dataset that has both values. A fixed limit on vibration alone would not separate the event from normal work at high load.</small>
+    <small>Synthetic data provided for the exercise. The figure shows every reading that has both values. A fixed limit on vibration alone would not separate the event from normal work at high load.</small>
   </Fragment>
 </Grafica>
 

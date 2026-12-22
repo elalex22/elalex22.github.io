@@ -1,7 +1,7 @@
 ---
 import datos from '../../data/impago.json';
 import Grafica from './Grafica.astro';
-const MAX_Y = 4.5, INICIO = 2002, FIN = 2026;
+const MAX_Y = 5, INICIO = 2002, FIN = 2026;
 const filas = datos as [string, number, number][];
 const enX = (f: string) => ((Number(f.slice(0, 4)) + (Number(f.slice(5)) - 1) / 12 - INICIO) / (FIN - INICIO)) * 100;
 const linea = (k: 1 | 2) => 'M' + filas.map((r) => `${(enX(r[0]) * 10).toFixed(1)} ${(1000 - (r[k] / MAX_Y) * 1000).toFixed(1)}`).join('L');
@@ -15,9 +15,9 @@ const alt = 'Line chart of the 12-month default rate from 2002 to 2025 under two
   <path class="estricta" d={linea(2)} />
   <path class="principal" d={linea(1)} />
   <Fragment slot="etiquetas">
-    <span class="etiqueta" style={`left:${enX('2010-01')}%;bottom:64%`}>March 2009:<br />3.39%</span>
-    <span class="etiqueta der" style={`right:${100 - enX('2019-08')}%;top:1%`}>March 2020,<br />strict: 4.09%</span>
-    <span class="etiqueta der ancha" style={`right:${100 - enX('2018-12')}%;bottom:24%`}>March 2020,<br />main: 0.38%</span>
+    <span class="etiqueta" style={`left:${enX('2010-01')}%;bottom:62%`}>March 2009:<br />3.39%</span>
+    <span class="etiqueta der" style={`right:${100 - enX('2019-08')}%;bottom:83%`}>March 2020,<br />strict: 4.09%</span>
+    <span class="etiqueta der ancha" style={`right:${100 - enX('2018-12')}%;bottom:22%`}>March 2020,<br />main: 0.38%</span>
   </Fragment>
   <Fragment slot="pie">
     <span class="clave"><span><i class="p"></i>Main definition</span><span><i class="e"></i>Strict definition, counting agreed payment pauses</span></span>
