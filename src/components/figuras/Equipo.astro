@@ -1,29 +1,103 @@
 ---
+// Vibración frente a carga. El dibujo se hace al compilar; el navegador solo añade la consulta de cada lectura.
+import equipo from '../../data/equipo.json';
 import { MAX_VIBRACION as MAX_Y, trazosEquipo } from '../../lib/graficas';
 import Grafica from './Grafica.astro';
 const alt = 'Scatter plot of vibration against load. Normal readings rise together with load, from about 1.8 millimetres per second at low load to about 3.5 at high load. The highlighted event sits well above them: about 3.2 at a load of only 0.35.';
+const total = equipo.normal.length + equipo.otros.length + equipo.evento.length;
 ---
-<Grafica
-  ejeY="Vibration, mm/s" ejeX="Load, from 0 to 1" alt={alt}
-  x={[0, 0.25, 0.5, 0.75, 1].map((v) => ({ en: v * 100, texto: String(v) }))}
-  y={[0, 2, 4, 6].map((v) => ({ en: (v / MAX_Y) * 100, texto: String(v) }))}
->
-  <path class="normal" d={trazosEquipo.normal} />
-  <path class="otros" d={trazosEquipo.otros} />
-  <path class="evento" d={trazosEquipo.evento} />
-  <Fragment slot="etiquetas">
-    <span class="etiqueta" style="right:76%;bottom:43%;text-align:right">This<br />event</span>
-    <span class="etiqueta" style="left:18%;bottom:4%">Normal readings</span>
-    <span class="etiqueta" style="right:50%;bottom:75%;text-align:right">Other labelled<br />anomalies</span>
-  </Fragment>
-  <Fragment slot="pie">
-    Figure 1. The highlighted event vibrates at 3.2 mm/s, a normal value at high load. But its load is only about 0.35, where the typical reading is 1.8.
-    <small>Data provided for a take-home exercise. The figure shows every reading that has both values. A fixed limit on vibration alone would not separate the event from normal work at high load.</small>
-  </Fragment>
-</Grafica>
+<div class="equipo" data-equipo data-max={MAX_Y}>
+  <Grafica
+    ejeY="Vibration, mm/s" ejeX="Load, from 0 to 1" alt={alt}
+    x={[0, 0.25, 0.5, 0.75, 1].map((v) => ({ en: v * 100, texto: String(v) }))}
+    y={[0, 2, 4, 6].map((v) => ({ en: (v / MAX_Y) * 100, texto: String(v) }))}
+  >
+    <div class="consulta" slot="titulo">
+      <p class="lectura" aria-hidden="true"><span>Load <b data-carga>–</b></span><span>Vibration <b data-vibracion>–</b> mm/s</span><span data-tipo></span></p>
+      <label class="oculto" for="lectura">Reading, from low to high load</label>
+      <input id="lectura" type="range" min="0" max={total - 1} value="0" disabled autocomplete="off" />
+    </div>
+    <path class="normal" d={trazosEquipo.normal} />
+    <path class="otros" d={trazosEquipo.otros} />
+    <path class="evento" d={trazosEquipo.evento} />
+    <Fragment slot="etiquetas">
+      <span class="etiqueta" style="right:76%;bottom:43%;text-align:right">This<br />event</span>
+      <span class="etiqueta" style="left:18%;bottom:4%">Normal readings</span>
+      <span class="etiqueta" style="right:50%;bottom:75%;text-align:right">Other labelled<br />anomalies</span>
+      <i class="marca" hidden></i>
+    </Fragment>
+    <Fragment slot="pie">
+      Figure 1. The highlighted event vibrates at 3.2 mm/s, a normal value at high load. But its load is only about 0.35, where the typical reading is 1.8.
+      <small><span class="consulta">Point at the chart, tap it or move the slider to check any of the {total.toLocaleString('en-GB')} readings. </span>Data provided for a take-home exercise. The figure shows every reading that has both values. A fixed limit on vibration alone would not separate the event from normal work at high load.</small>
+    </Fragment>
+  </Grafica>
+</div>
+
+<script>
+  import DATOS_URL from '../../data/equipo.json?url';
+  const raiz = document.querySelector<HTMLElement>('[data-equipo]')!;
+  const $ = <T extends HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+  const caja = $('.caja'), marca = $('.marca'), rango = $<HTMLInputElement>('#lectura');
+  const MAX_Y = Number(raiz.dataset.max);
+  const tipos = { normal: 'Normal reading', evento: 'This event', otros: 'Other labelled anomaly' };
+  type Lectura = { carga: number; vib: number; tipo: keyof typeof tipos };
+
+  function iniciar(lecturas: Lectura[]) {
+    const mostrar = (i: number) => {
+      const { carga, vib, tipo } = lecturas[i];
+      rango.value = String(i);
+      rango.setAttribute('aria-valuetext', `Load ${carga.toFixed(2)}, vibration ${vib.toFixed(2)} millimetres per second, ${tipos[tipo].toLowerCase()}`);
+      $('[data-carga]').textContent = carga.toFixed(2);
+      $('[data-vibracion]').textContent = vib.toFixed(2);
+      $('[data-tipo]').textContent = tipos[tipo];
+      marca.style.left = `${carga * 100}%`;
+      marca.style.bottom = `${(vib / MAX_Y) * 100}%`;
+    };
+    // La lectura más cercana al puntero, medida en píxeles
+    const buscar = (e: PointerEvent) => {
+      const r = caja.getBoundingClientRect(), x = e.clientX - r.left, y = r.bottom - e.clientY;
+      let mejor = 0, menor = Infinity;
+      lecturas.forEach(({ carga, vib }, i) => {
+        const d = (carga * r.width - x) ** 2 + ((vib / MAX_Y) * r.height - y) ** 2;
+        if (d < menor) [mejor, menor] = [i, d];
+      });
+      mostrar(mejor);
+    };
+    caja.addEventListener('pointermove', buscar);
+    caja.addEventListener('pointerdown', buscar);
+    rango.addEventListener('input', () => mostrar(Number(rango.value)));
+    rango.disabled = false;
+    marca.hidden = false;
+    mostrar(lecturas.findIndex((l) => l.tipo === 'evento'));
+    raiz.dataset.listo = '';
+  }
+
+  // Como en el mapa, los datos se piden cuando la página ya ha cargado
+  async function cargar() {
+    try {
+      const r = await fetch(DATOS_URL, { priority: 'low' });
+      if (!r.ok) throw new Error(String(r.status));
+      const datos: Record<keyof typeof tipos, [number, number][]> = await r.json();
+      iniciar((Object.keys(tipos) as (keyof typeof tipos)[])
+        .flatMap((tipo) => datos[tipo].map(([carga, vib]) => ({ carga, vib, tipo })))
+        .sort((a, b) => a.carga - b.carga || a.vib - b.vib));
+    } catch {
+      raiz.dataset.error = ''; // queda el gráfico sin la consulta
+    }
+  }
+  if (document.readyState === 'complete') cargar();
+  else addEventListener('load', cargar, { once: true });
+</script>
 
 <style>
   .normal { stroke: #8f877d; stroke-width: 3.5; opacity: 0.6; }
   .otros { stroke: var(--dato-peor-1); stroke-width: 5; }
   .evento { stroke: var(--dato-peor-2); stroke-width: 7; }
+  .lectura { display: flex; flex-wrap: wrap; gap: 0 1.5rem; min-height: 1.6em; font-variant-numeric: tabular-nums; }
+  .lectura b { font-weight: 600; }
+  .marca { position: absolute; width: 18px; height: 18px; margin: 0 0 -9px -9px; border: 2px solid var(--texto); border-radius: 50%; pointer-events: none; }
+  .marca[hidden] { display: none; }
+  .equipo :global(.caja) { touch-action: pan-y; } /* el dedo sigue pudiendo bajar por la página */
+  .equipo[data-error] .consulta { display: none; }
+  @media (scripting: none) { .consulta { display: none; } }
 </style>
