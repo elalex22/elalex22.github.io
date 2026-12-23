@@ -4,7 +4,8 @@ import { z } from 'astro/zod';
 
 // Ficha de un proyecto. strictObject: un campo mal escrito hace fallar la compilación.
 const proyectos = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/proyectos' }),
+  // Los archivos que empiezan por _ (la plantilla) no se publican: Astro no los ignora por su cuenta
+  loader: glob({ pattern: ['**/*.md', '!**/_*'], base: './src/content/proyectos' }),
   schema: ({ image }) =>
     z
       .strictObject({

@@ -5,6 +5,7 @@ dist/
 
 # Material interno: solo en local, nunca en el repo
 /BRIEF.md
+/CLAUDE.local.md
 /PRIMER_PROMPT.md
 /contenido/
 /referencias/
