@@ -17,7 +17,9 @@ enlaces:
 dominio: Mobility
 contexto: Bachelor’s thesis, graded 10/10
 cifra: 24.5%
-cifraTexto: lower error than persistence, which assumes the next reading equals the last one.
+cifraTexto: lower error than the baseline, as reported in my thesis.
+frase: I merged seven data sources into one graph of Valencia and forecast traffic at 1,035 sensors, 15 minutes ahead.
+tecnologias: [PyTorch, PyTorch Geometric, OSMnx, Streamlit, Docker]
 figura: trafico
 notas:
   - Bachelor’s thesis at UPV, graded 10/10

@@ -12,7 +12,9 @@ repo: https://github.com/elalex22/abnormal-equipment-behaviour
 dominio: Industry
 contexto: Take-home case study
 cifra: 4 of 4
-cifraTexto: events caught on the test set, with 0 false alerts. The baseline caught 1.
+cifraTexto: events caught on the test set, with 0 false alerts.
+frase: The detector asks whether a reading is normal for the machine’s load, so hard work is not mistaken for a fault.
+tecnologias: [Python, pandas, scikit-learn, Matplotlib]
 figura: equipo
 notas:
   - Take-home case study

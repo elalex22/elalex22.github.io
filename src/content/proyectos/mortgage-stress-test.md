@@ -11,8 +11,10 @@ categories: [Credit risk, Finance, Simulation]
 repo: https://github.com/elalex22/mortgage-stress-test
 dominio: Finance
 contexto: phase 1 of 5 done
-cifra: 4.09% or 0.38%
-cifraTexto: default rate in March 2020, depending on whether agreed payment pauses count as default.
+cifra: 1.35M
+cifraTexto: loans processed. The default-probability model is in progress.
+frase: Raw Freddie Mac files turned into a quality-checked table, with tested rules for what counts as a default.
+tecnologias: [SQL (DuckDB), Polars, pytest, GitHub Actions]
 figura: impago
 notas:
   - Loan-level data is never redistributed
@@ -20,7 +22,7 @@ notas:
 
 ## The problem
 
-Banks and supervisors need to know how credit risk behaves in a bad scenario, not only in the average one. This project rebuilds that chain of models at portfolio-project scale, using the Freddie Mac Single-Family Loan-Level Dataset: a random sample of 50,000 loans for each origination year from 1999 to 2025.
+Banks and supervisors need to know how credit risk behaves in a bad scenario, not only in the average one. This project rebuilds that chain of models at portfolio-project scale, using the Freddie Mac Single-Family Loan-Level Dataset: a random sample of 50,000 loans for each origination year from 1999 to 2025, 1.35 million in total.
 
 Phase 1 is finished. It turns the raw files into a modelling table with a 12-month default target.
 

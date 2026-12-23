@@ -14,14 +14,14 @@ export const textoHora = (h: number) => `${String(h).padStart(2, '0')}:15`;
 
 // Segunda frase del pie de la figura: explica los colores de la vista elegida
 export const titulos: Record<Vista, string> = {
-  dif: 'Green: my graph attention network (GAT) was closer. Copper: persistence, the simplest forecast, was closer.',
+  dif: 'Green: my graph attention network (GAT) was closer. Orange: persistence, the simplest forecast, was closer.',
   gat: 'Error of my graph attention network (GAT), sensor by sensor: the brighter the line, the bigger the miss.',
   pers: 'Error of persistence, the simplest forecast, sensor by sensor: the brighter the line, the bigger the miss.',
 };
 export const leyendas: Record<Vista, [string, string]> = {
-  dif: ['Persistence closer', 'GAT closer'],
-  gat: ['No error', 'Off by 500 vehicles/h or more'],
-  pers: ['No error', 'Off by 500 vehicles/h or more'],
+  dif: ['Baseline (persistence) closer', 'My model (GAT) closer'],
+  gat: ['GAT: no error', 'GAT: off by 500 vehicles/h or more'],
+  pers: ['Persistence: no error', 'Persistence: off by 500 vehicles/h or more'],
 };
 
 /** Error absoluto de un pronóstico, o null si ese sensor no tiene lectura real */

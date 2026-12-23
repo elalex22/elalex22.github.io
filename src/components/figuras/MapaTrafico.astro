@@ -4,10 +4,13 @@
 import trafico from '../../data/trafico-2025-09-20.json';
 import { HORA_INICIAL, leyendas, resumen, textoHora, titulos, type Trafico } from '../../lib/mapa';
 
+// compacto: dentro de la tarjeta de la portada, con el pie justo
+interface Props { compacto?: boolean }
+const { compacto = false } = Astro.props;
 const datos = trafico as Trafico;
 const vistas = [['dif', 'Difference'], ['gat', 'GAT'], ['pers', 'Persistence']] as const;
 ---
-<figure class="mapa" data-mapa>
+<figure class:list={['mapa', { compacto }]} data-mapa>
   <div class="visor">
     <div class="controles">
       <fieldset>
@@ -31,13 +34,13 @@ const vistas = [['dif', 'Difference'], ['gat', 'GAT'], ['pers', 'Persistence']] 
     </div>
   </div>
   <figcaption>
-    <p class="que">Figure 1. My bachelor’s thesis: forecasting Valencia’s traffic 15 minutes ahead. <span id="mapa-titulo">{titulos.dif}</span></p>
+    <p class:list={['que', { oculto: compacto }]}>Figure 1. My bachelor’s thesis: forecasting Valencia’s traffic 15 minutes ahead. <span id="mapa-titulo">{titulos.dif}</span></p>
     <div class="leyenda" data-vista="dif">
       <i></i>
       <p><span>{leyendas.dif[0]}</span><span>{leyendas.dif[1]}</span></p>
     </div>
-    <p class="fuente"><span id="mapa-resumen" aria-live="polite">{resumen(datos, HORA_INICIAL)}</span> Colours are strongest from a gap of 300. Thin, dim lines had no reading.</p>
-    <p class="fuente">Saturday 20 September 2025, opening at the busiest hour. Predictions from the rebuilt pipeline in the repository. Traffic data: Ajuntament de València, CC BY 4.0. Streets: © OpenStreetMap contributors.</p>
+    <p class="fuente"><span id="mapa-resumen" aria-live="polite">{resumen(datos, HORA_INICIAL)}</span>{!compacto && ' Colours are strongest from a gap of 300. Thin, dim lines had no reading.'}</p>
+    <p class="fuente">Saturday 20 September 2025, opening at the busiest hour.{!compacto && ' Predictions from the rebuilt pipeline in the repository.'} Traffic data: Ajuntament de València, CC BY 4.0. Streets: © OpenStreetMap contributors.</p>
   </figcaption>
 </figure>
 
@@ -159,12 +162,6 @@ const vistas = [['dif', 'Difference'], ['gat', 'GAT'], ['pers', 'Persistence']] 
   .hora { flex: 1 1 14rem; min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1.25rem; align-items: center; }
   output { min-width: 3.1em; font-size: 1.75rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 
-  input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
-  input[type='range']::-webkit-slider-runnable-track { height: 2px; background: var(--secundario); }
-  input[type='range']::-moz-range-track { height: 2px; background: var(--secundario); }
-  input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -9px; border: 0; border-radius: 50%; background: var(--texto); }
-  input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--texto); }
-
   .lienzo { position: relative; aspect-ratio: 1.16; }
   canvas { display: block; width: 100%; height: 100%; }
   .anterior { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
@@ -190,14 +187,17 @@ const vistas = [['dif', 'Difference'], ['gat', 'GAT'], ['pers', 'Persistence']] 
   .leyenda i { display: block; height: 8px; margin-bottom: 0.35rem; }
   .leyenda[data-vista='dif'] i { background: linear-gradient(90deg, var(--dato-peor-2), var(--dato-peor-1), var(--dato-neutro), var(--dato-mejor-1), var(--dato-mejor-2)); }
   .leyenda:not([data-vista='dif']) i { background: linear-gradient(90deg, var(--dato-error-0), var(--dato-mejor-1), var(--dato-mejor-2)); }
-  .leyenda p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+  .leyenda p { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
   .leyenda span:last-child { text-align: right; }
   .fuente { font-size: 0.875rem; line-height: 1.5; color: var(--secundario); }
+
+  .compacto { gap: 10px; }
+  .compacto figcaption { gap: 8px; }
 
   @media (max-width: 899px) { .controles > * { flex-basis: 100%; } }
   /* Tableta: el mapa no pasa de tres quintos del ancho y su pie va al lado */
   @media (min-width: 600px) and (max-width: 899px) {
-    .mapa:not([data-error]) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; }
-    @media (scripting: none) { .mapa:not([data-error]) { grid-template-columns: minmax(0, 1fr); } }
+    .mapa:not([data-error], .compacto) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; }
+    @media (scripting: none) { .mapa:not([data-error], .compacto) { grid-template-columns: minmax(0, 1fr); } }
   }
 </style>

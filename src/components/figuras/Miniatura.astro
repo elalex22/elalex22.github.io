@@ -1,20 +1,14 @@
 ---
 // Versión pequeña de cada figura, hecha al compilar y sin JavaScript.
-// En la portada el TFG sale como barras, porque el mapa ya está arriba; en el listado, como mapa.
 import trafico from '../../data/trafico-2025-09-20.json';
-import { enX, errorTfg, trazosEquipo, trazosImpago } from '../../lib/graficas';
+import { enX, trazosEquipo, trazosImpago } from '../../lib/graficas';
 import { HORA_INICIAL, ventaja, type Trafico } from '../../lib/mapa';
 interface Props { nombre: 'trafico' | 'equipo' | 'impago'; listado?: boolean }
 const { nombre, listado = false } = Astro.props;
 
-const barras = [
-  { texto: 'Persistence', valor: errorTfg.persistencia, color: 'var(--dato-peor-1)' },
-  { texto: 'Graph attention network', valor: errorTfg.gat, color: 'var(--dato-mejor-1)' },
-];
-
 // El mapa se agrupa en seis trazos, uno por color: pesa poco y a este tamaño basta el inicio y el fin de cada calle
 const tramos: Record<string, string> = { '--linea': '', '--dato-neutro': '', '--dato-peor-1': '', '--dato-mejor-1': '', '--dato-peor-2': '', '--dato-mejor-2': '' };
-if (nombre === 'trafico' && listado) {
+if (nombre === 'trafico') {
   const t = trafico as Trafico;
   t.sensores.forEach((p, i) => {
     const v = ventaja(t, HORA_INICIAL, i);
@@ -25,22 +19,9 @@ if (nombre === 'trafico' && listado) {
 }
 ---
 <div class:list={['mini', { listado }]}>
-  {nombre === 'trafico' && !listado && (
+  {nombre === 'trafico' && (
     <Fragment>
-      <p class="eje">Mean absolute error, vehicles per hour</p>
-      <div class="barras">
-        {barras.map((b) => (
-          <div>
-            <p><span>{b.texto}</span><b>{b.valor}</b></p>
-            <i style={`width:${(b.valor / errorTfg.persistencia) * 100}%;background:${b.color}`}></i>
-          </div>
-        ))}
-      </div>
-    </Fragment>
-  )}
-  {nombre === 'trafico' && listado && (
-    <Fragment>
-      <p class="eje">Green, my model was closer; copper, persistence</p>
+      <p class="eje">Green, my model was closer; orange, persistence</p>
       <svg class="mapa" viewBox="-4 -4 787 680" role="img" aria-label="Map of Valencia’s traffic sensors, coloured by which forecast was closer.">
         {Object.entries(tramos).map(([c, d]) => <path d={d} stroke={`var(${c})`} />)}
       </svg>
@@ -48,7 +29,7 @@ if (nombre === 'trafico' && listado) {
   )}
   {nombre === 'equipo' && (
     <Fragment>
-      <p class="eje">Vibration against load</p>
+      <p class="eje">Vibration against load, one dot per reading</p>
       <div class="plot" role="img" aria-label="Scatter plot: a group of readings with low load vibrates far more than normal readings at that load.">
         <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 1000H1000" stroke="var(--linea)" />
@@ -85,13 +66,8 @@ if (nombre === 'trafico' && listado) {
   path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
   .plot span { position: absolute; font-size: min(0.9375rem, 24px); line-height: 1.25; white-space: nowrap; }
   .der { text-align: right; }
-  .barras { display: grid; gap: 1.4rem; padding-block: 0.6rem; }
-  .barras p { display: flex; justify-content: space-between; margin-bottom: 0.4rem; }
-  .barras b { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .barras i { display: block; height: 26px; }
   .mapa { display: block; width: 100%; max-width: 22rem; stroke-width: 1.8; }
   .listado .plot { height: 170px; }
   .listado .ancha { display: none; }
   @media (max-width: 899px) { .ancha { display: none; } } /* en estrecho taparía la línea */
-  @media (min-width: 900px) { .mini:not(.listado) .plot { height: 280px; } }
 </style>

@@ -1,15 +1,12 @@
 ---
-// La cifra clave de un caso y qué significa. " or " se escribe en pequeño entre dos cifras.
+// La cifra clave de un caso y qué significa
 interface Props { cifra: string; texto?: string }
 const { cifra, texto } = Astro.props;
-const partes = cifra.split(' or ');
 ---
-<p class="cifra">{partes.map((c, i) => <Fragment>{i > 0 && <Fragment>{' '}<small>or</small>{' '}</Fragment>}<span>{c}</span></Fragment>)}</p>
+<p class="cifra">{cifra}</p>
 <p class="explica">{texto}</p>
 
 <style>
-  .cifra { font-family: var(--serif); font-weight: 500; font-size: var(--t-cifra, clamp(2.7rem, 2rem + 3vw, 4.5rem)); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
-  span { white-space: nowrap; }
-  small { font-size: 0.5em; letter-spacing: 0; color: var(--secundario); }
-  .explica { text-wrap: pretty; margin-top: 0.6rem; max-width: 26em; }
+  .cifra { font-family: var(--serif); font-weight: 500; font-size: var(--t-cifra); line-height: 0.95; letter-spacing: -0.025em; font-variant-numeric: lining-nums; white-space: nowrap; color: var(--acento); }
+  .explica { text-wrap: pretty; margin-top: 0.7rem; max-width: 24em; font-size: var(--t-explica, inherit); line-height: 1.4; }
 </style>

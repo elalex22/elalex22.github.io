@@ -24,6 +24,8 @@ const proyectos = defineCollection({
         contexto: z.string().optional(), // de dónde sale o cómo va, p. ej. "phase 1 of 5 done"
         cifra: z.string().optional(), // la cifra grande; si falta, sale la descripción
         cifraTexto: z.string().optional(), // qué significa la cifra, seguido de ella: "lower error than..."
+        frase: z.string().optional(), // una frase para la tarjeta de la portada; si falta, sale la pregunta
+        tecnologias: z.array(z.string()).max(5).default([]), // de 3 a 5, solo las que usa el código del repo
         figura: z.enum(['trafico', 'equipo', 'impago']).optional(), // ver components/figuras/Figura.astro y Miniatura.astro
         notas: z.array(z.string()).default([]),
         enlaces: z.array(z.strictObject({ texto: z.string(), url: z.url() })).default([]),

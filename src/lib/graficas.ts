@@ -14,6 +14,3 @@ export const enX = (f: string) => ((Number(f.slice(0, 4)) + (Number(f.slice(5)) 
 const linea = (k: 1 | 2) =>
   'M' + (impago as [string, number, number][]).map((r) => `${(enX(r[0]) * 10).toFixed(1)} ${(1000 - (r[k] / MAX_IMPAGO) * 1000).toFixed(1)}`).join('L');
 export const trazosImpago = { principal: linea(1), estricta: linea(2) };
-
-/** Error absoluto medio en test, en vehículos por hora. Memoria del TFG, tabla 6.1. */
-export const errorTfg = { persistencia: 37.55, gat: 28.35 };
