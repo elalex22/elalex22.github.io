@@ -36,6 +36,9 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 .suave { color: var(--secundario); }
 .enlaces { display: flex; flex-wrap: wrap; gap: 0.1rem 1.5rem; }
 .enlaces a { display: inline-block; padding: 0.5rem 0; }
+/* Enlace con nota: si no caben juntos, la nota baja entera */
+.enlaces span:has(> small) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; }
+.enlaces small { font-size: 0.875rem; line-height: 1.4; color: var(--secundario); }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Dos columnas: lectura a la izquierda, notas al margen a la derecha */

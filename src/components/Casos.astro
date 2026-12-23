@@ -20,7 +20,7 @@ const { casos } = Astro.props;
           {tecnologias.length > 0 && <ul role="list" aria-label="Built with">{tecnologias.map((t) => <li>{t}</li>)}</ul>}
           <p class="enlaces">
             <a href={urlDe(p)}>Read the case<span class="oculto">: {title}</span></a>
-            {enlaces.slice(0, 1).map((e) => <a href={e.url}>{e.texto}</a>)}
+            {enlaces.slice(0, 1).map((e) => <span><a href={e.url}>{e.texto}</a>{e.nota && <small>{e.nota}</small>}</span>)}
             <a href={repo}>Code<span class="oculto"> for {title}</span></a>
           </p>
         </div>

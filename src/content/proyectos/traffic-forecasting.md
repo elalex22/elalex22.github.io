@@ -12,6 +12,7 @@ repo: https://github.com/elalex22/trafico-valencia-tfg
 enlaces:
   - texto: See the live demo
     url: https://trafico-valencia.streamlit.app
+    nota: "(free hosting: may take a few seconds to wake up)"
   - texto: Read the thesis (in Spanish)
     url: https://riunet.upv.es/handle/10251/242731
 dominio: Mobility

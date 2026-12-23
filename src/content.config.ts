@@ -28,7 +28,7 @@ const proyectos = defineCollection({
         tecnologias: z.array(z.string()).max(5).default([]), // de 3 a 5, solo las que usa el código del repo
         figura: z.enum(['trafico', 'equipo', 'impago']).optional(), // ver components/figuras/Figura.astro y Miniatura.astro
         notas: z.array(z.string()).default([]),
-        enlaces: z.array(z.strictObject({ texto: z.string(), url: z.url() })).default([]),
+        enlaces: z.array(z.strictObject({ texto: z.string(), url: z.url(), nota: z.string().optional() })).default([]),
       })
       .refine((p) => p.tipo !== 'case' || p.pregunta, {
         path: ['pregunta'],

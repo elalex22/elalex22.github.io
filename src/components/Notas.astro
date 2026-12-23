@@ -14,7 +14,7 @@ const fecha = fechaDe(proyecto);
     {completas && categories.length > 0 && <li>{categories.join(', ')}</li>}
   </ul>
   <p class="enlaces">
-    {enlaces.map((e) => <a href={e.url}>{e.texto}</a>)}
+    {enlaces.map((e) => <span><a href={e.url}>{e.texto}</a>{e.nota && <small>{e.nota}</small>}</span>)}
     <a href={repo}>Code<span class="oculto"> for {title}</span></a>
   </p>
 </div>
