@@ -1,8 +1,10 @@
 # Compila la web y la publica en GitHub Pages. Solo se sube la carpeta dist/.
 name: Publicar la web
 
-# Solo arranca a mano: Actions > Publicar la web > Run workflow
+# Arranca con cada subida a main. También a mano: Actions > Publicar la web > Run workflow
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
