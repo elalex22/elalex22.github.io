@@ -1,4 +1,4 @@
-# Añadir un proyecto a la web
+# Añadir o actualizar un proyecto de la web
 
 Cada proyecto es un archivo en `src/content/proyectos/`. Hay dos tipos:
 
@@ -36,6 +36,18 @@ git push
 ```
 
 **`git push` publica la web** en un minuto, más o menos.
+
+## Actualizar un proyecto que ya está
+
+Actualiza primero el README de su repo, porque de ahí salen los datos. Después, en Claude Code, el nombre del archivo y qué ha cambiado:
+
+```
+/actualizar-proyecto mortgage-stress-test la fase 2 está terminada, los resultados ya están en el README
+```
+
+Lee solo esa ficha y el README, aplica el cambio, lo comprueba y te enseña el diff. Lo que no esté en el README queda como `[[PENDIENTE]]`. No sube nada hasta que le des el OK.
+
+A mano: edita el archivo en `src/content/proyectos/` y sigue los pasos 2 y 3 del camino 2. Repasa toda la ficha, porque un mismo dato puede salir en varios sitios.
 
 ## Si algo falla
 
