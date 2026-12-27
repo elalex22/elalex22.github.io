@@ -1,6 +1,6 @@
 ---
 title: Mortgage portfolio stress test
-description: "Phase 1 is done: a quality-checked table built from Freddie Mac loan-level data, with a 12-month default target and explicit, tested rules. A probability-of-default (PD) model is in progress; the macro satellite model and Monte Carlo simulation come next, so there are no loss figures yet."
+description: "Two of five phases are done: a quality-checked table built from Freddie Mac loan-level data, and a 12-month probability-of-default (PD) model that failed its own validation, with a Gini of 52.4% out of time against a required 60% on up-to-date loans. The macro satellite model and Monte Carlo simulation come next, so there are no loss figures yet."
 pregunta: How much would a mortgage portfolio lose if the economy got worse?
 tipo: case
 destacado: true
@@ -10,11 +10,11 @@ date: 2026-12-20
 categories: [Credit risk, Finance, Simulation]
 repo: https://github.com/elalex22/mortgage-stress-test
 dominio: Finance
-contexto: phase 1 of 5 done
+contexto: phase 2 of 5 done
 cifra: 1.35M
-cifraTexto: loans processed. The default-probability model is in progress.
-frase: Raw Freddie Mac files turned into a quality-checked table, with tested rules for what counts as a default.
-tecnologias: [SQL (DuckDB), Polars, pytest, GitHub Actions]
+cifraTexto: loans processed. The default-probability model was rejected by its own validation.
+frase: A default-probability model tested against criteria fixed in advance, and reported as rejected when it missed them.
+tecnologias: [SQL (DuckDB), Polars, LightGBM, pytest, GitHub Actions]
 figura: impago
 notas:
   - Loan-level data is never redistributed
@@ -24,7 +24,7 @@ notas:
 
 Banks and supervisors need to know how credit risk behaves in a bad scenario, not only in the average one. This project rebuilds that chain of models at portfolio-project scale, using the Freddie Mac Single-Family Loan-Level Dataset: a random sample of 50,000 loans for each origination year from 1999 to 2025, 1.35 million in total.
 
-Phase 1 is finished. It turns the raw files into a modelling table with a 12-month default target.
+Phases 1 and 2 are finished. The first turns the raw files into a modelling table with a 12-month default target; the second builds and validates a 12-month probability-of-default (PD) model.
 
 ## What I noticed in the data
 
@@ -38,19 +38,38 @@ I built the target twice. The main definition does not count delays from an agre
 
 Default is final: after the first one, the loan leaves the population. Dates without a full year of data ahead are dropped, because keeping only the defaults already seen would inflate the rate. Each rule has an automated test, and one test changes all the future data to check that no feature moves.
 
+The PD model is two logistic scorecards, one for loans up to date and one for loans already in arrears, because they default at very different rates: 0.7% and 33% within 12 months in the data used to build them. They were built on 2002 to 2018 and validated both on unseen loans from those years and out of time, on June 2021 to June 2025.
+
 ## Results against the baseline
 
-A PD model is in progress; results will appear here once validated.
+**The model is rejected** under the criteria I fixed before seeing the results. It does not overfit: on up-to-date loans, the Gini (how well it ranks risk) is 61.6% on unseen loans from the same years. Out of time it misses two criteria, and I did not lower either threshold.
+
+| Out-of-time test | Limit | Result |
+| --- | --- | --- |
+| Gini, loans up to date | ≥ 60% | 52.4% |
+| Score shift (PSI), loans in arrears | ≤ 0.25 | 0.36 |
+
+To find out why, I trained a LightGBM challenger, with the rule for reading its result written in advance. Using all the candidate information, it reaches a Gini of 65.7% on up-to-date loans out of time, 13.3 points above the scorecard.
+
+| Source of the challenger's lead | Gini points |
+| --- | --- |
+| Combining the same features better | +1.6 |
+| More features, without delinquency history | +3.0 |
+| Delinquency history of the last 12 months | +8.7 |
+
+The shape of the model matters little. What was missing was information that was in the data but that my selection process left out, above all recent delinquency: the scorecard does not see that a borrower now up to date was behind a few months earlier, and gives these cured loans too low a probability of default. The split depends on the order in which each part is added.
+
+The scorecard stays as the main model, with its limits written down: it can be used for the total default level in the stress test, not for decisions on individual loans. A second version is pre-registered, to be validated on data that does not exist yet.
 
 ## Limits so far
 
+- The model's level is the average of 2002 to 2018, not that of any particular year. Adjusting it to the economy is the job of the next phase.
 - Freddie Mac does not report payment pauses before 2014, so in practice the definition is stricter in 2008 than in 2020.
 - The sample takes the same number of loans from each year, so these rates are not those of the real portfolio.
-- The same default can appear in up to four quarterly rows. Phase 2 will group by loan and leave a 12-month gap between training and validation.
+- The same default can appear in up to four quarterly rows. Phase 2 groups by loan when measuring uncertainty and leaves a 12-month gap before the out-of-time years.
 
 ## Next steps
 
-1. Finish the 12-month probability-of-default (PD) model, checked for both ranking and calibration.
-2. A satellite model linking defaults to unemployment, interest rates and house prices.
-3. A Monte Carlo simulation (Vasicek) of losses under base and adverse scenarios.
-4. A final report.
+1. A satellite model (Phase 3) that explains how actual defaults differ from the PD model's predictions using unemployment, interest rates and house prices.
+2. A Monte Carlo simulation (Vasicek) of losses under base and adverse scenarios.
+3. A final report.
